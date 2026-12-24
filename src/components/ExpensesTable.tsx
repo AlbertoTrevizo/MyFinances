@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, useTransition } from "react";
+import { type FocusEvent, useId, useRef, useState, useTransition } from "react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { SortDir } from "@/lib/sort";
@@ -114,6 +114,12 @@ export function ExpensesTable({
 
   function cancelEditing() {
     cancelled.current = true;
+    setEditingCell(null);
+  }
+
+  function handleSelectBlur(e: FocusEvent<HTMLSelectElement>) {
+    // Saving disables the select, and opening a base-select picker moves focus to an option.
+    if (e.currentTarget.disabled || e.currentTarget.contains(e.relatedTarget)) return;
     setEditingCell(null);
   }
 
@@ -256,7 +262,7 @@ export function ExpensesTable({
                       onKeyDown={(e) => {
                         if (e.key === "Escape") cancelEditing();
                       }}
-                      onBlur={() => setEditingCell(null)}
+                      onBlur={handleSelectBlur}
                     >
                       {accounts.map((account) => (
                         <option key={account.id} value={account.id}>
@@ -284,7 +290,7 @@ export function ExpensesTable({
                       onKeyDown={(e) => {
                         if (e.key === "Escape") cancelEditing();
                       }}
-                      onBlur={() => setEditingCell(null)}
+                      onBlur={handleSelectBlur}
                     >
                       <option value="">{copy.noCategory}</option>
                       {categories.map((category) => (
@@ -315,7 +321,7 @@ export function ExpensesTable({
                       onKeyDown={(e) => {
                         if (e.key === "Escape") cancelEditing();
                       }}
-                      onBlur={() => setEditingCell(null)}
+                      onBlur={handleSelectBlur}
                     >
                       {EXPENSE_TYPES.map((type) => (
                         <option key={type} value={type}>
