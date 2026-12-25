@@ -1,6 +1,6 @@
 # Spec: Cuentas
 
-**Estado:** Aprobada el 2026-11-04.
+**Estado:** Aprobada el 2026-11-04. Ver los gastos de una cuenta (CUE-10 y CUE-16) aprobado el 2026-12-24.
 **Rutas:** `/accounts`, `/accounts/new`, `/accounts/[id]/edit`
 
 ## Propósito
@@ -31,12 +31,13 @@ Administrar los medios de pago a los que se asigna cada gasto: bancos, tarjetas 
 - **CUE-7.** Un nombre repetido dentro del mismo libro se rechaza con un mensaje propio (LIB-2 de `specs/books/spec.md`). La comparación es exacta: `BBVA` y `bbva` pueden coexistir.
 - **CUE-8.** El formulario indica que los días solo aplican a tarjetas de crédito, pero no se valida: cualquier cuenta puede tenerlos.
 - **CUE-9.** Editar una cuenta inexistente muestra la página 404.
-- **CUE-10.** Doble clic edita cualquiera de los cuatro campos en la tabla. Guarda con Enter o al salir del campo; Escape cancela. Si hay error, se muestra debajo de la tabla y la celda sigue en edición. Dejar un día vacío lo borra.
+- **CUE-10.** Doble clic edita el tipo, el día de corte o el día de pago en la tabla. El nombre es un enlace (CUE-16) y se edita con el lápiz. Guarda con Enter o al salir del campo; Escape cancela. Si hay error, se muestra debajo de la tabla y la celda sigue en edición. Dejar un día vacío lo borra.
 
 ### Relación con los gastos
 - **CUE-11.** Tener día de corte es lo único que habilita las compras a MSI en una cuenta (GAS-10).
 - **CUE-12.** Cambiar el día de corte no modifica las mensualidades ya creadas hasta que se edite su registro original (GAS-30).
 - **CUE-13.** Las listas de cuentas al capturar un gasto muestran `Nombre (Tipo)`, ordenadas de la más antigua a la más nueva.
+- **CUE-16.** El nombre de cada cuenta es un enlace a Gastos con todos sus gastos, de todas las fechas (GAS-38). También está disponible con permiso de Lectura.
 
 ### Eliminar
 - **CUE-14.** Eliminar pide confirmación. Si la cuenta tiene cualquier gasto, incluidos registros de MSI, no se borra y se muestra un error. La base de datos también lo impide.

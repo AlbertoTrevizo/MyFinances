@@ -29,20 +29,16 @@ export function validateAccount(
   return { cutoffDayValue, paymentDayValue };
 }
 
-export type EditableAccountField = "name" | "type" | "cutoffDay" | "paymentDay";
+export type EditableAccountField = "type" | "cutoffDay" | "paymentDay";
 
 export function accountFieldChanges(
   field: EditableAccountField,
   rawValue: string,
   t: Dictionary,
-): { error: string } | { data: Partial<{ name: string; type: string; cutoffDay: number | null; paymentDay: number | null }> } | undefined {
+): { error: string } | { data: Partial<{ type: string; cutoffDay: number | null; paymentDay: number | null }> } | undefined {
   const value = typeof rawValue === "string" ? rawValue.trim() : "";
 
   switch (field) {
-    case "name": {
-      if (!value) return { error: t.accounts.errors.nameRequired };
-      return { data: { name: value } };
-    }
     case "type": {
       if (!value) return { error: t.accounts.errors.typeRequired };
       return { data: { type: value } };

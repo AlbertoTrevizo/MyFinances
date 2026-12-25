@@ -7,6 +7,9 @@ import { EXPENSE_TYPES } from "@/lib/expense-type";
 import { MSI_MAX_MONTHS, MSI_MIN_MONTHS } from "@/lib/msi";
 import { buttonPrimary, inputField, selectField } from "@/lib/styles";
 
+const field = `${inputField} w-full min-w-0 max-sm:py-1`;
+const select = `${selectField} w-full min-w-0 truncate max-sm:py-1`;
+
 const initialState: ActionState = undefined;
 
 type Option = { id: string; label: string; cutoffDay?: number | null };
@@ -61,8 +64,8 @@ export function ExpenseForm({
   const canMsi = allowMsi && Boolean(selectedAccount?.cutoffDay);
 
   return (
-    <form action={formAction} className="flex max-w-md flex-col gap-4">
-      <label className="flex flex-col gap-1.5">
+    <form action={formAction} className="grid grid-cols-2 gap-3 max-sm:gap-y-2.5">
+      <label className="col-span-full flex min-w-0 flex-col gap-0.5 sm:col-span-1 sm:gap-1">
         <span className="text-sm font-medium text-ink-muted">
           {form.descriptionLabel}
         </span>
@@ -72,22 +75,11 @@ export function ExpenseForm({
           required
           defaultValue={values?.description}
           placeholder={form.descriptionPlaceholder}
-          className={inputField}
+          className={field}
         />
       </label>
 
-      <label className="flex flex-col gap-1.5">
-        <span className="text-sm font-medium text-ink-muted">{form.notesLabel}</span>
-        <textarea
-          name="notes"
-          rows={3}
-          defaultValue={values?.notes}
-          placeholder={form.notesPlaceholder}
-          className={inputField}
-        />
-      </label>
-
-      <label className="flex flex-col gap-1.5">
+      <label className="col-span-full flex min-w-0 flex-col gap-0.5 sm:col-span-1 sm:gap-1">
         <span className="text-sm font-medium text-ink-muted">{form.amountLabel}</span>
         <input
           name="amount"
@@ -96,22 +88,22 @@ export function ExpenseForm({
           required
           defaultValue={values?.amount}
           placeholder={form.amountPlaceholder}
-          className={`${inputField} tabular-nums`}
+          className={`${field} tabular-nums`}
         />
       </label>
 
-      <label className="flex flex-col gap-1.5">
+      <label className="flex min-w-0 flex-col gap-0.5 sm:gap-1">
         <span className="text-sm font-medium text-ink-muted">{form.dateLabel}</span>
         <input
           name="date"
           type="date"
           required
           defaultValue={values?.date}
-          className={inputField}
+          className={field}
         />
       </label>
 
-      <label className="flex flex-col gap-1.5">
+      <label className="flex min-w-0 flex-col gap-0.5 sm:gap-1">
         <span className="text-sm font-medium text-ink-muted">{form.accountLabel}</span>
         <select
           key={values?.accountId ?? ""}
@@ -119,7 +111,7 @@ export function ExpenseForm({
           required
           defaultValue={values?.accountId ?? ""}
           onChange={(e) => setAccountId(e.target.value)}
-          className={`${selectField} w-full min-w-0`}
+          className={select}
         >
           <option value="" disabled>
             {form.accountPlaceholder}
@@ -132,14 +124,14 @@ export function ExpenseForm({
         </select>
       </label>
 
-      <label className="flex flex-col gap-1.5">
+      <label className="flex min-w-0 flex-col gap-0.5 sm:gap-1">
         <span className="text-sm font-medium text-ink-muted">{form.typeLabel}</span>
         <select
           key={values?.type ?? ""}
           name="type"
           required
           defaultValue={values?.type ?? ""}
-          className={`${selectField} w-full min-w-0`}
+          className={select}
         >
           <option value="" disabled>
             {form.typePlaceholder}
@@ -152,13 +144,13 @@ export function ExpenseForm({
         </select>
       </label>
 
-      <label className="flex flex-col gap-1.5">
+      <label className="flex min-w-0 flex-col gap-0.5 sm:gap-1">
         <span className="text-sm font-medium text-ink-muted">{form.categoryLabel}</span>
         <select
           key={values?.categoryId ?? ""}
           name="categoryId"
           defaultValue={values?.categoryId ?? ""}
-          className={`${selectField} w-full min-w-0`}
+          className={select}
         >
           <option value="">{noCategory}</option>
           {categories.map((category) => (
@@ -169,23 +161,34 @@ export function ExpenseForm({
         </select>
       </label>
 
+      <label className="col-span-full flex min-w-0 flex-col gap-0.5 sm:gap-1">
+        <span className="text-sm font-medium text-ink-muted">{form.notesLabel}</span>
+        <textarea
+          name="notes"
+          rows={2}
+          defaultValue={values?.notes}
+          placeholder={form.notesPlaceholder}
+          className={field}
+        />
+      </label>
+
       {canMsi && (
-        <div className="flex flex-col gap-3 rounded-lg border border-line bg-canvas p-3">
-          <label className="flex items-center gap-2 text-sm font-medium text-ink">
+        <div className="col-span-full flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-line bg-canvas px-2 py-1 sm:p-2">
+          <label className="flex grow basis-32 items-center gap-1.5 text-xs font-medium text-ink sm:text-sm">
             <input
               type="checkbox"
               name="msi"
               defaultChecked={msiEnabled}
               onChange={(e) => setMsiEnabled(e.target.checked)}
-              className="accent-primary h-4 w-4"
+              className="size-4 shrink-0 accent-primary"
             />
             {form.msiLabel}
           </label>
 
           {msiEnabled && (
             <>
-              <label className="flex flex-col gap-1.5">
-                <span className="text-sm font-medium text-ink-muted">{form.msiMonthsLabel}</span>
+              <label className="flex grow basis-32 items-center gap-1.5">
+                <span className="text-xs font-medium text-ink-muted sm:text-sm">{form.msiMonthsLabel}</span>
                 <input
                   key={msiMonths}
                   name="msiMonths"
@@ -194,20 +197,20 @@ export function ExpenseForm({
                   max={MSI_MAX_MONTHS}
                   required
                   defaultValue={msiMonths}
-                  className={`${inputField} w-24 tabular-nums`}
+                  className={`${field} max-w-16 shrink-0 tabular-nums sm:max-w-24`}
                 />
               </label>
-              <p className="text-xs text-ink-faint">{form.msiHint}</p>
+              <p className="w-full text-xs text-ink-faint">{form.msiHint}</p>
             </>
           )}
         </div>
       )}
 
-      <div aria-live="polite">
+      <div aria-live="polite" className="col-span-full empty:sr-only">
         {state?.error && <p className="text-sm text-danger">{state.error}</p>}
       </div>
 
-      <button type="submit" disabled={isPending} className={buttonPrimary}>
+      <button type="submit" disabled={isPending} className={`${buttonPrimary} col-span-full w-full!`}>
         {isPending ? saving : submitLabel}
       </button>
     </form>

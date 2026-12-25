@@ -1,6 +1,6 @@
 # Spec: Categorías
 
-**Estado:** Aprobada el 2026-11-04.
+**Estado:** Aprobada el 2026-11-04. Ver los gastos de una categoría (CAT-14) aprobado el 2026-12-24.
 **Rutas:** `/categories`, `/categories/new`, `/categories/[id]/edit`
 
 ## Propósito
@@ -31,6 +31,7 @@ Administrar las etiquetas opcionales que agrupan los gastos y que pueden tener p
 ### Relación con los gastos
 - **CAT-9.** Un gasto puede no tener categoría. Se muestra como "Sin categoría" y, en el inicio, sus montos se agrupan bajo ese nombre.
 - **CAT-10.** Las listas de categorías al capturar un gasto o agregar un presupuesto se ordenan de la más antigua a la más nueva.
+- **CAT-14.** El nombre de cada categoría es un enlace a Gastos con todos sus gastos, de todas las fechas (GAS-38). También está disponible con permiso de Lectura.
 
 ### Eliminar
 - **CAT-11.** Eliminar pide confirmación. Si la categoría tiene cualquier gasto, incluidos registros de MSI, no se borra y se muestra un error.

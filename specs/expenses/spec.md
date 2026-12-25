@@ -1,6 +1,6 @@
 # Spec: Gastos
 
-**Estado:** Aprobada el 2026-11-04. Filtro por mes (GAS-18 a GAS-23, GAS-33, GAS-34, D-5 y D-10) aprobado el 2026-11-24. GAS-18 precisado el 2026-11-24 (orden inválido por partes). GAS-21, GAS-22 y GAS-23 ajustados el 2026-11-24 tras la revisión de código. Filtro por año y por todas las fechas (GAS-18 a GAS-23 y GAS-33) y mensualidades sin leyenda (GAS-29) aprobados el 2026-11-25. Selector de periodo en una sola lista (GAS-20 y GAS-21) aprobado el 2026-12-24. Suma de gastos seleccionados (GAS-16, GAS-29 y GAS-35 a GAS-37) aprobada el 2026-12-24.
+**Estado:** Aprobada el 2026-11-04. Filtro por mes (GAS-18 a GAS-23, GAS-33, GAS-34, D-5 y D-10) aprobado el 2026-11-24. GAS-18 precisado el 2026-11-24 (orden inválido por partes). GAS-21, GAS-22 y GAS-23 ajustados el 2026-11-24 tras la revisión de código. Filtro por año y por todas las fechas (GAS-18 a GAS-23 y GAS-33) y mensualidades sin leyenda (GAS-29) aprobados el 2026-11-25. Selector de periodo en una sola lista (GAS-20 y GAS-21) aprobado el 2026-12-24. Suma de gastos seleccionados (GAS-16, GAS-29 y GAS-35 a GAS-37) aprobada el 2026-12-24. Modal compacto (GAS-39) aprobado el 2026-12-24. Filtro por cuenta o categoría (GAS-18, GAS-21 a GAS-23, GAS-37 y GAS-38) aprobado el 2026-12-24.
 **Ruta:** `/expenses`
 
 ## Propósito
@@ -36,6 +36,13 @@ Registrar, consultar y corregir los gastos del hogar en pesos mexicanos, incluid
 - **GAS-7.** Si hay varios errores, se muestra uno solo, en este orden: descripción, cuenta, monto, fecha, tipo, meses de MSI.
 - **GAS-8.** Al guardar, el modal se cierra y la lista se actualiza. Si hay error, sigue abierto y muestra el mensaje.
 - **GAS-9.** Escape o un clic fuera del modal lo cierran y descartan lo escrito, sin confirmar.
+- **GAS-39.** El modal de crear y el de editar son compactos, para capturar un gasto sin desplazarse:
+  - **En pantallas anchas** los campos van en dos columnas: descripción y monto, fecha y cuenta, tipo y categoría. Las notas ocupan todo el ancho, con dos renglones.
+  - **En el celular** la descripción, el monto y las notas ocupan todo el ancho; fecha y cuenta comparten renglón, igual que tipo y categoría.
+  - **MSI:** la casilla y el número de meses van en el mismo renglón.
+  - **Para cerrar** hay una X arriba a la derecha. Abajo solo está el botón de guardar, que ocupa todo el ancho.
+  - Al abrirse, el foco va a la descripción.
+  - Si la pantalla es muy baja, por ejemplo con el teclado del celular abierto, el contenido se puede desplazar.
 
 ### Compras a MSI
 - **GAS-10.** La opción solo aparece al crear y si la cuenta elegida tiene día de corte, sea cual sea su tipo. El servidor también rechaza MSI en una cuenta sin día de corte.
@@ -60,7 +67,7 @@ Registrar, consultar y corregir los gastos del hogar en pesos mexicanos, incluid
 ### Listado
 - **GAS-16.** La tabla muestra una casilla para sumar (GAS-35), fecha, descripción, cuenta, categoría, tipo y monto. Muestra todos los resultados, sin paginación.
 - **GAS-17.** Un gasto con notas muestra un botón con icono; al hacer clic, tocarlo o pulsar Enter aparece el texto, y Escape o un clic fuera lo cierran.
-- **GAS-18.** El orden inicial es por fecha descendente. Se puede ordenar por cualquier columna: la primera vez ascendente y, al repetir el clic, se invierte. En la URL, una columna inválida usa la columna inicial y una dirección inválida usa la dirección inicial, cada una por separado: `?sort=x&dir=asc` ordena por fecha ascendente. Ordenar conserva la búsqueda y el periodo.
+- **GAS-18.** El orden inicial es por fecha descendente. Se puede ordenar por cualquier columna: la primera vez ascendente y, al repetir el clic, se invierte. En la URL, una columna inválida usa la columna inicial y una dirección inválida usa la dirección inicial, cada una por separado: `?sort=x&dir=asc` ordena por fecha ascendente. Ordenar conserva la búsqueda, el periodo y el filtro de GAS-38.
 
 ### Sumar gastos seleccionados
 - **GAS-35.** Cada fila de la tabla empieza con una casilla para sumar su monto. Seleccionar no cambia ningún dato, así que también está disponible con permiso de Lectura (LIB-3).
@@ -71,7 +78,7 @@ Registrar, consultar y corregir los gastos del hogar en pesos mexicanos, incluid
   - La barra queda fija en la parte baja de la pantalla mientras la tabla está a la vista, también en el celular, y no tapa la fila que tiene el foco del teclado.
   - Los lectores de pantalla oyen la cantidad y la suma cada vez que cambian.
 - **GAS-37.** La suma solo incluye gastos de la lista que se está viendo.
-  - Ordenar conserva la selección. Cambiar la búsqueda o el periodo la quita.
+  - Ordenar conserva la selección. Cambiar la búsqueda, el periodo o el filtro de GAS-38 la quita.
   - Al editar el monto de un gasto seleccionado, la suma se actualiza. Si el gasto se elimina o deja de aparecer en la lista, sale de la suma.
   - Editar una compra a MSI vuelve a crear sus mensualidades (GAS-30), así que las que estaban seleccionadas dejan de estarlo.
   - La selección no se guarda: se pierde al recargar o salir de la página.
@@ -86,11 +93,16 @@ Registrar, consultar y corregir los gastos del hogar en pesos mexicanos, incluid
   - **Opciones:** empieza con "Todas las fechas" y sigue con los años, del más reciente al más antiguo. Cada año es un grupo con "Todo <año>" y sus meses de GAS-21, también del más reciente al más antiguo.
   - **Al elegir una opción:** el filtro se aplica al instante, sin botón.
   - **Para cerrarla sin cambiar nada:** Escape o un clic fuera. Se puede usar con teclado.
-- **GAS-21.** La lista ofrece solo los meses que tienen al menos un gasto, incluidas las mensualidades futuras, más el mes actual y el periodo que se está viendo, aunque no tengan gastos. Un año aparece solo si tiene algún mes en la lista o si es el periodo que se está viendo. Un gasto con una fecha mal escrita agrega solo su mes y su año.
-- **GAS-22.** La búsqueda encuentra texto dentro de la descripción, la categoría o la cuenta del periodo elegido, sin distinguir mayúsculas ni acentos: `cafe` encuentra `Café`. La `ñ` cuenta como `n`. Se aplica sola a los 300 ms de dejar de escribir, o al instante con Enter, y funciona aunque la página no haya terminado de cargar. Cambiar de periodo conserva la búsqueda. Con "Todas las fechas", la búsqueda revisa todo el historial.
-- **GAS-23.** "Limpiar filtros" quita la búsqueda y vuelve al mes actual con el orden inicial; lo que se estaba escribiendo no se vuelve a aplicar. Solo aparece si hay búsqueda o si el periodo elegido no es el mes actual.
+- **GAS-21.** La lista ofrece solo los meses que tienen al menos un gasto, incluidas las mensualidades futuras, más el mes actual y el periodo que se está viendo, aunque no tengan gastos. Un año aparece solo si tiene algún mes en la lista o si es el periodo que se está viendo. Un gasto con una fecha mal escrita agrega solo su mes y su año. Con el filtro de GAS-38, solo cuentan los gastos de esa cuenta o categoría.
+- **GAS-22.** La búsqueda encuentra texto dentro de la descripción, la categoría o la cuenta del periodo elegido, sin distinguir mayúsculas ni acentos: `cafe` encuentra `Café`. La `ñ` cuenta como `n`. Se aplica sola a los 300 ms de dejar de escribir, o al instante con Enter, y funciona aunque la página no haya terminado de cargar. Cambiar de periodo conserva la búsqueda y el filtro de GAS-38. Con "Todas las fechas", la búsqueda revisa todo el historial.
+- **GAS-23.** "Limpiar filtros" quita la búsqueda y el filtro de GAS-38, y vuelve al mes actual con el orden inicial; lo que se estaba escribiendo no se vuelve a aplicar. Solo aparece si hay búsqueda, filtro de GAS-38 o si el periodo elegido no es el mes actual.
 - **GAS-33.** Un periodo sin gastos muestra "No hay gastos en <mes>", "No hay gastos en <año>" o "No hay gastos" si es todas las fechas. Una búsqueda sin resultados muestra el mensaje de búsqueda actual.
 - **GAS-34.** El enlace del inicio a Gastos abre el mismo mes que se ve en el inicio.
+- **GAS-38.** La lista se puede limitar a una cuenta o a una categoría, con `account=<id>` o `category=<id>` en la URL. Se llega desde Cuentas (CUE-16) y Categorías (CAT-14).
+  - **Se ve** una etiqueta con el nombre, como "Cuenta: BBVA" o "Categoría: Comida", con un botón para quitar solo ese filtro. Quitarlo conserva la búsqueda, el periodo y el orden.
+  - **Es la misma tabla:** se puede buscar, ordenar, cambiar de periodo, editar y sumar igual que sin el filtro.
+  - **Si un gasto cambia** a otra cuenta o categoría, sale de la lista.
+  - **Una cuenta o categoría inexistente o de otro libro** se ignora y la lista se muestra sin ese filtro. Si la URL trae las dos, se aplican ambas.
 - **GAS-24.** La barra de filtros se oculta si no existe ningún gasto.
 
 ### Editar

@@ -361,6 +361,7 @@ export type Dictionary = {
       msiExcluded: string;
     };
     filters: {
+      removeFilter: string;
       searchLabel: string;
       searchPlaceholder: string;
       periodLabel: string;

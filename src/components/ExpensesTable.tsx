@@ -83,10 +83,10 @@ export function ExpensesTable({
   copy: ExpensesTableCopy;
   sort: string;
   dir: SortDir;
-  query: { q: string; month: string };
+  query: { q: string; month: string; account?: string; category?: string };
 }) {
   const captionId = useId();
-  const selection = useRowSelection(expenses, `${query.month}|${query.q}`);
+  const selection = useRowSelection(expenses, JSON.stringify(query));
   const cancelled = useRef(false);
   const [editingCell, setEditingCell] = useState<{
     id: string;

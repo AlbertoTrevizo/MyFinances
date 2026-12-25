@@ -411,6 +411,7 @@ const es: Dictionary = {
       msiExcluded: "La compra original no se suma; se suman sus mensualidades.",
     },
     filters: {
+      removeFilter: "Quitar filtro",
       searchLabel: "Buscar",
       searchPlaceholder: "Buscar por descripción, categoría o cuenta",
       periodLabel: "Periodo",

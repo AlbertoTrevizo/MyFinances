@@ -410,6 +410,7 @@ const en: Dictionary = {
       msiExcluded: "The original purchase is not added up; its installments are.",
     },
     filters: {
+      removeFilter: "Remove filter",
       searchLabel: "Search",
       searchPlaceholder: "Search description, category, or account",
       periodLabel: "Period",

@@ -116,27 +116,14 @@ export function AccountsTable({
                 <td
                   id={`${captionId}-${account.id}`}
                   className="whitespace-nowrap px-4 py-3.5 font-semibold text-ink"
-                  onDoubleClick={() => startEditing(account.id, "name")}
                 >
-                  {isEditing(account.id, "name") ? (
-                    <input
-                      type="text"
-                      autoFocus
-                      aria-label={copy.tableName}
-                      defaultValue={account.name}
-                      disabled={isPending}
-                      className={inputField}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.nativeEvent.isComposing && e.keyCode !== 229) commit(account.id, "name", e.currentTarget.value);
-                        if (e.key === "Escape") cancelEditing();
-                      }}
-                      onBlur={(e) => {
-                        if (!cancelled.current) commit(account.id, "name", e.currentTarget.value);
-                      }}
-                    />
-                  ) : (
-                    account.name
-                  )}
+                  <Link
+                    href={`/expenses?account=${account.id}&month=all`}
+                    prefetch={false}
+                    className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    {account.name}
+                  </Link>
                 </td>
 
                 <td

@@ -81,7 +81,6 @@ export async function updateAccountField(
     try {
       await prisma.account.update({ where: { id_bookId: { id, bookId: book.id } }, data: result.data });
     } catch (error) {
-      if (isUniqueConstraintError(error)) return { error: t.accounts.errors.nameTaken };
       if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") notFound();
       throw error;
     }

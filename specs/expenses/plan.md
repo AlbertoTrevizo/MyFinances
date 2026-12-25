@@ -39,3 +39,45 @@
 ## Verificación
 - Lint, tipos y `npm test`, con pruebas de mutación de los casos nuevos.
 - En Chrome, en escritorio y celular: seleccionar, todos, estado intermedio, ordenar, buscar, cambiar de periodo, editar y eliminar; teclado; doble clic y listas de la tabla.
+
+---
+
+# Plan: Modal de gastos compacto
+
+**Estado:** Aprobado el 2026-12-24. Implementa GAS-39 de `spec.md` y ajusta UI-2 de `specs/ui-modernization/spec.md`.
+
+## Decisiones
+- **Un solo formulario para crear y editar**, como hoy: los dos modales cambian igual.
+- **La X va al final en el HTML y arriba en la pantalla.** Así `showModal()` sigue dando el foco inicial a la descripción y no a la X.
+- **Los modales de usuarios y de eliminar no cambian:** ya tienen su propio botón "Cancelar" y conservan su ancho.
+
+## Cambios
+1. `src/components/Modal.tsx`: con `closeLabel`, muestra la X en lugar del botón de abajo y usa el ancho mayor.
+2. `src/app/expenses/ExpenseForm.tsx`: cuadrícula de dos columnas, notas de dos renglones, MSI en un renglón y botón de ancho completo.
+3. `src/components/icons.tsx`: icono de la X.
+
+## Verificación
+- Lint, tipos y `npm test`.
+- En Chrome: sin desplazamiento en 1280×720, 1366×650, 390×844 y 375×667, con y sin MSI; foco inicial, X, Escape, clic fuera, error del servidor y guardado.
+
+---
+
+# Plan: Gastos de una cuenta o categoría
+
+**Estado:** Aprobado el 2026-12-24. Implementa GAS-38 de `spec.md`, CUE-10 y CUE-16 de `specs/accounts/spec.md` y CAT-14 de `specs/categories/spec.md`.
+
+## Decisiones
+- **Se reutiliza `/expenses` con `account` y `category` en la URL**, no una página nueva: búsqueda, orden, periodo, edición y suma ya funcionan ahí.
+- **El filtro se valida contra las cuentas y categorías del libro activo**, que la página ya carga. Un id ajeno o inexistente se ignora, y nunca revela datos de otro libro.
+- **La barra de filtros depende de todos los gastos del libro** (GAS-24); los periodos, solo de los gastos filtrados (GAS-21).
+
+## Cambios
+1. `src/app/expenses/page.tsx`: lee y valida el filtro, limita la consulta y los periodos, y lo pasa a la barra y a la tabla.
+2. `src/components/ExpenseFilters.tsx`: etiqueta con X para quitar el filtro; la búsqueda y el periodo lo conservan.
+3. `src/components/ExpensesTable.tsx`: ordenar conserva el filtro y cambiarlo quita la selección.
+4. `src/app/categories/page.tsx` y `src/components/AccountsTable.tsx`: el nombre es un enlace. En cuentas se quita la edición del nombre con doble clic, también en `src/app/accounts/actions.ts`.
+5. `src/i18n`: texto para quitar el filtro.
+
+## Verificación
+- Lint, tipos y `npm test`, con `book-scope.check.ts` en verde.
+- En Chrome: abrir desde cuentas y categorías, quitar el filtro, buscar, ordenar, cambiar de periodo, limpiar y un id inválido.

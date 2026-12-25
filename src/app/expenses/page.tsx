@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ExpensesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ sort?: string; dir?: string; q?: string; month?: string }>;
+  searchParams: Promise<{ sort?: string; dir?: string; q?: string; month?: string; account?: string; category?: string }>;
 }) {
   const { book, access } = await requireBook();
   const canEdit = canWrite(access);
@@ -33,6 +33,8 @@ export default async function ExpensesPage({
   // Repeated params (?q=a&q=b) arrive as arrays; treat anything but a string as empty.
   const str = (v: unknown) => (typeof v === "string" ? v : "");
   const q = str(sp.q).trim();
+  const requestedAccount = str(sp.account);
+  const requestedCategory = str(sp.category);
   const currentMonth = currentMonthKey();
   const requestedPeriod = str(sp.month);
   const period = parsePeriod(requestedPeriod) ?? { kind: "month", key: currentMonth };
@@ -51,20 +53,42 @@ export default async function ExpensesPage({
               ? { description: dir }
               : { date: dir };
 
-  const [expenseDates, expensesInPeriod, accounts, categories] = await Promise.all([
-    prisma.expense.findMany({ where: { bookId: book.id }, select: { date: true } }),
-    prisma.expense.findMany({
-      where: { bookId: book.id, ...(bounds ? { date: { gte: bounds.start, lt: bounds.endExclusive } } : {}) },
-      orderBy,
-      include: { account: true, category: true },
-    }),
+  const options = Promise.all([
     prisma.account.findMany({ where: { bookId: book.id }, orderBy: { createdAt: "asc" } }),
     prisma.category.findMany({ where: { bookId: book.id }, orderBy: { createdAt: "asc" } }),
   ]);
 
+  async function loadPeriod() {
+    const [accounts, categories] = requestedAccount || requestedCategory ? await options : [[], []];
+    const account = accounts.find(({ id }) => id === requestedAccount);
+    const category = categories.find(({ id }) => id === requestedCategory);
+    const expensesInPeriod = await prisma.expense.findMany({
+      where: {
+        bookId: book.id,
+        accountId: account?.id,
+        categoryId: category?.id,
+        ...(bounds ? { date: { gte: bounds.start, lt: bounds.endExclusive } } : {}),
+      },
+      orderBy,
+      include: { account: true, category: true },
+    });
+    return { account, category, expensesInPeriod };
+  }
+
+  const [[accounts, categories], expenseDates, { account, category, expensesInPeriod }] = await Promise.all([
+    options,
+    prisma.expense.findMany({
+      where: { bookId: book.id },
+      select: { date: true, accountId: true, categoryId: true },
+    }),
+    loadPeriod(),
+  ]);
+
   const hasExpenses = expenseDates.length > 0;
   const periods = expensePeriods(
-    expenseDates.map((expense) => expense.date),
+    expenseDates
+      .filter(({ accountId, categoryId }) => (!account || accountId === account.id) && (!category || categoryId === category.id))
+      .map((expense) => expense.date),
     currentMonth,
     month,
   ).map(({ year, months }) => ({
@@ -155,6 +179,8 @@ export default async function ExpensesPage({
           periods={periods}
           sort={field}
           dir={dir}
+          account={account && { id: account.id, name: account.name, label: t.expenses.tableAccount }}
+          category={category && { id: category.id, name: category.name, label: t.expenses.tableCategory }}
           t={t.expenses.filters}
         />
       )}
@@ -176,7 +202,7 @@ export default async function ExpensesPage({
             copy={tableCopy}
             sort={field}
             dir={dir}
-            query={{ q, month }}
+            query={{ q, month, account: account?.id, category: category?.id }}
           />
         </div>
       )}

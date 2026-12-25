@@ -30,19 +30,19 @@ for (const t of Object.values(dictionaries)) {
   assert.deepEqual(validateAccount(broken, t), { cutoffDayValue: 15, paymentDayValue: 31 }, "CUE-5/CUE-8: valid form returns parsed days");
   assert.deepEqual(validateAccount({ ...valid, cutoffDay: "", paymentDay: "" }, t), { cutoffDayValue: null, paymentDayValue: null }, "CUE-8/CUE-10: days are optional for all account types");
   for (const [field, error] of [
-    ["name", e.nameRequired], ["type", e.typeRequired],
+    ["type", e.typeRequired],
     ["cutoffDay", e.invalidCutoffDay], ["paymentDay", e.invalidPaymentDay],
   ] as const) {
     assert.deepEqual(accountFieldChanges(field, field.endsWith("Day") ? "32" : " ", t), { error }, `CUE-10: rejects invalid inline ${field}`);
   }
   for (const [field, raw, data] of [
-    ["name", " Bank ", { name: "Bank" }], ["type", " Any type ", { type: "Any type" }],
+    ["type", " Any type ", { type: "Any type" }],
     ["cutoffDay", " 12abc ", { cutoffDay: 12 }], ["paymentDay", " 31 ", { paymentDay: 31 }],
     ["cutoffDay", " ", { cutoffDay: null }], ["paymentDay", "", { paymentDay: null }],
   ] as const) {
     assert.deepEqual(accountFieldChanges(field, raw, t), { data }, `CUE-10: parses or clears inline ${field}`);
   }
-  assert.deepEqual(accountFieldChanges("name", null as unknown as string, t), { error: e.nameRequired }, "CUE-10: non-string inline name is empty");
+  assert.equal(accountFieldChanges("name" as EditableAccountField, "Bank", t), undefined, "CUE-10: forged inline name produces no write");
   assert.deepEqual(accountFieldChanges("type", null as unknown as string, t), { error: e.typeRequired }, "CUE-10: non-string inline type is empty");
   for (const field of ["cutoffDay", "paymentDay"] as const) {
     assert.deepEqual(accountFieldChanges(field, null as unknown as string, t), { data: { [field]: null } }, `CUE-10: non-string inline ${field} clears it`);

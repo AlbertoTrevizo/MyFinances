@@ -12,7 +12,7 @@ No agrega funcionalidades ni dependencias. Toda etiqueta nueva sale de los dicci
 
 ### Modales y confirmaciones
 - **UI-1.** Los modales usan el `<dialog>` nativo abierto con `showModal()`. Al abrirse, el foco entra al modal; la página de atrás no responde ni se desplaza; al cerrarse, el foco vuelve al botón que lo abrió. El título nombra al diálogo para los lectores de pantalla.
-- **UI-2.** Todo modal tiene un botón visible "Cerrar". Escape y un clic fuera lo siguen cerrando y descartan lo escrito (GAS-9 no cambia).
+- **UI-2.** Todo modal tiene un botón visible para cerrarlo o cancelar. En los de gastos es una X arriba a la derecha, con el nombre "Cerrar" para lectores de pantalla (GAS-39). Escape y un clic fuera lo siguen cerrando y descartan lo escrito (GAS-9 no cambia).
 - **UI-3.** Eliminar pide confirmación con un modal propio en vez del aviso del navegador. El foco inicial queda en "Cancelar". Mientras se borra, el botón "Eliminar" queda deshabilitado y dice "Eliminando…", así que un segundo clic no borra dos veces.
 
 ### Formularios

@@ -75,7 +75,15 @@ export default async function CategoriesPage({
                     key={category.id}
                     className="border-b border-line last:border-b-0 transition-colors hover:bg-canvas/60"
                   >
-                    <td id={`category-${category.id}`} className="px-4 py-3.5 font-semibold text-ink">{category.name}</td>
+                    <td id={`category-${category.id}`} className="px-4 py-3.5 font-semibold text-ink">
+                      <Link
+                        href={`/expenses?category=${category.id}&month=all`}
+                        prefetch={false}
+                        className="hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                      >
+                        {category.name}
+                      </Link>
+                    </td>
                     <td className="px-4 py-3.5 text-right">
                       {canEdit && <div className="flex justify-end gap-1">
                         <Link
