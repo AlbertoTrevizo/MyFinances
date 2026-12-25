@@ -355,10 +355,7 @@ export type Dictionary = {
     filters: {
       searchLabel: string;
       searchPlaceholder: string;
-      monthLabel: string;
-      yearLabel: string;
-      monthAll: string;
-      yearAll: string;
+      periodLabel: string;
       clear: string;
     };
     form: {

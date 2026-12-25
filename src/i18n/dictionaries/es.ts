@@ -405,10 +405,7 @@ const es: Dictionary = {
     filters: {
       searchLabel: "Buscar",
       searchPlaceholder: "Buscar por descripción, categoría o cuenta",
-      monthLabel: "Mes",
-      yearLabel: "Año",
-      monthAll: "Todos los meses",
-      yearAll: "Todos los años",
+      periodLabel: "Periodo",
       clear: "Limpiar filtros",
     },
     form: {

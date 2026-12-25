@@ -1,5 +1,6 @@
 // Run: npx tsx src/lib/date.check.ts
-import { currentMonthKey, dateToInputValue, expenseYears, formatDate, formatMonth, inputValueToDate, monthBounds, monthKey, monthNames, parseMonthKey, parsePeriod, periodBounds, previousMonthKey } from "./date";
+import { deepStrictEqual } from "node:assert";
+import { currentMonthKey, dateToInputValue, expensePeriods, formatDate, formatMonth, inputValueToDate, monthBounds, monthKey, parseMonthKey, parsePeriod, periodBounds, previousMonthKey } from "./date";
 
 const assert = (c: boolean, m: string) => {
   if (!c) throw new Error(m);
@@ -42,13 +43,6 @@ assert(formatMonth(new Date("2026-01-01T01:00:00+02:00"), "en") === "December 20
 assert(formatMonth(parseMonthKey("0050-01")!, "es") === "Enero 50", "INI-2/GAS-20: Spanish early year is a plain number");
 assert(formatMonth(parseMonthKey("0050-01")!, "en") === "January 50", "INI-2/GAS-20: English early year is a plain number");
 assert(formatMonth(parseMonthKey("0000-01")!) === "Enero 0", "INI-2/GAS-20: year zero stays a plain number");
-for (const locale of ["es", "en"] as const) {
-  const months = monthNames(locale);
-  assert(months.length === 12, `GAS-20: ${locale} has twelve month names`);
-  assert(months.every((month, index) => month.value === String(index + 1).padStart(2, "0")), `GAS-20: ${locale} month values run from 01 to 12`);
-  assert(months[0].label === (locale === "es" ? "Enero" : "January"), `GAS-20: ${locale} first month is capitalized`);
-  assert(months[11].label === (locale === "es" ? "Diciembre" : "December"), `GAS-20: ${locale} last month is capitalized`);
-}
 const at = (iso: string) => currentMonthKey(new Date(iso));
 const before = currentMonthKey(new Date());
 const current = currentMonthKey();
@@ -87,17 +81,28 @@ const february = monthBounds("2028-02");
 assert(february.start.toISOString() === "2028-02-01T00:00:00.000Z", "GAS-19: leap February start");
 assert(february.endExclusive.toISOString() === "2028-03-01T00:00:00.000Z", "GAS-19: leap February end");
 
-const date = (year: number) => new Date(`${String(year).padStart(4, "0")}-06-01T00:00:00Z`);
-const years = (dates: Date[], selectedYear = 2026) => expenseYears(dates, 2026, selectedYear).join(",");
-assert(years([], 2024) === "2024,2026", "GAS-21: no expenses includes current and selected years in ascending order");
-assert(years([]) === "2026", "GAS-21: no expenses deduplicates current and selected years");
-assert(years([date(2026), date(202)]) === "202,2026", "GAS-21: typo year 0202 adds exactly one option without filling gaps");
-assert(years([date(2026), date(2024), date(2024), date(2026)]) === "2024,2026", "GAS-21: duplicate expense years collapse");
-assert(years([date(2030), date(2028)]) === "2026,2028,2030", "GAS-21: future installment years are included without filling gaps");
-assert(years([date(2024)], 2035) === "2024,2026,2035", "GAS-21: selected year outside expense data is included");
-assert(years([new Date("2025-12-31T23:59:59Z")]) === "2025,2026", "GAS-21: last UTC second of 2025 belongs to 2025");
-assert(years([new Date("2026-01-01T01:00:00+02:00")]) === "2025,2026", "GAS-21: offset dates use their UTC year");
-assert(years([new Date("2025-01-01T00:00:00Z")]) === "2025,2026", "GAS-21: UTC midnight starts the new year");
+const periods = (dates: string[], selected = "all") =>
+  expensePeriods(dates.map((iso) => new Date(iso)), "2026-11", selected);
+const currentGroup = { year: "2026", months: ["2026-11"] };
+deepStrictEqual(periods([]), [currentGroup], "GAS-21: without expenses, all adds nothing to the current month");
+deepStrictEqual(periods(["2026-11-02", "2026-11-22"], "2026-11"), [currentGroup],
+  "GAS-21: duplicate expenses, current and selected months collapse");
+deepStrictEqual(periods(["2026-02-10", "0202-06-12", "2028-03-12", "2026-12-10", "2028-03-20"]), [
+  { year: "2028", months: ["2028-03"] },
+  { year: "2026", months: ["2026-12", "2026-11", "2026-02"] },
+  { year: "0202", months: ["0202-06"] },
+], "GAS-21: newest years and months first, including future installments and only the padded typo month");
+deepStrictEqual(periods([], "2024-05"), [currentGroup, { year: "2024", months: ["2024-05"] }],
+  "GAS-21: a selected month without expenses remains available");
+deepStrictEqual(periods([], "2024"), [currentGroup, { year: "2024", months: [] }],
+  "GAS-21: a selected year without expenses adds no months");
+deepStrictEqual(periods(["2024-03-15"], "2024"), [currentGroup, { year: "2024", months: ["2024-03"] }],
+  "GAS-21: a selected year with expenses appears once with its months");
+deepStrictEqual(periods(["2025-01-01T00:00:00Z", "2025-05-01T00:00:00Z", "2026-01-01T01:00:00+02:00"]), [
+  currentGroup,
+  { year: "2025", months: ["2025-12", "2025-05", "2025-01"] },
+], "GAS-21: month and year boundaries use UTC");
+
 for (const key of ["2026-01", "2026-12", "0000-01", "0099-12"]) {
   assert(JSON.stringify(parsePeriod(key)) === JSON.stringify({ kind: "month", key }), `GAS-19: parses month period ${key}`);
 }

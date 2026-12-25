@@ -75,9 +75,9 @@ No cambia ninguna regla de datos. Siguen vigentes las reglas de accesibilidad de
 - **RED-23.** Todos los desplegables (`<select>`) de la app siguen RED-22: el selector de mes del inicio, los formularios de gastos, cuentas, categorías y presupuesto, la edición en tabla y el cambio de rol en usuarios. Se ven iguales y comparten un solo estilo.
 
 ### Selector de mes en gastos
-- **RED-22.** El selector de mes de gastos (GAS-20) y sus listas de mes y año usan la misma flecha: un chevrón gris tenue, a la derecha, con espacio hasta la orilla.
+- **RED-22.** El selector de periodo de gastos (GAS-20) usa la misma flecha que los demás desplegables: un chevrón gris tenue, a la derecha, con espacio hasta la orilla.
   - La flecha del selector gira al abrirlo.
-  - Las opciones de mes y año se abren en una lista con el estilo de la app, no en la del sistema operativo. El teclado y los lectores de pantalla siguen funcionando como en un `<select>` normal.
+  - Las opciones se abren en una lista con el estilo de la app, no en la del sistema operativo. El teclado y los lectores de pantalla siguen funcionando como en un `<select>` normal.
   - En navegadores que no permiten personalizar la lista, como Firefox, se ve la lista del sistema.
 
 ## Fuera de alcance

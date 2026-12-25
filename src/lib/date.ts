@@ -77,9 +77,28 @@ export function previousMonthKey(key: string): string {
   return monthKey(date);
 }
 
-export function expenseYears(dates: Date[], currentYear: number, selectedYear: number): number[] {
-  return [...new Set([...dates.map((date) => date.getUTCFullYear()), currentYear, selectedYear])]
-    .sort((a, b) => a - b);
+export function expensePeriods(
+  dates: Date[],
+  currentMonth: string,
+  selected: string,
+): { year: string; months: string[] }[] {
+  const groups = new Map<string, Set<string>>();
+  if (selected.length === 4) groups.set(selected, new Set());
+
+  function addMonth(key: string) {
+    const year = key.slice(0, 4);
+    if (!groups.has(year)) groups.set(year, new Set());
+    groups.get(year)!.add(key);
+  }
+
+  addMonth(currentMonth);
+  if (selected.length === 7) addMonth(selected);
+  for (const date of dates) addMonth(monthKey(date));
+
+  return [...groups.keys()].sort().reverse().map((year) => ({
+    year,
+    months: [...groups.get(year)!].sort().reverse(),
+  }));
 }
 
 const monthFormatters: Record<Locale, Intl.DateTimeFormat> = {
@@ -90,14 +109,4 @@ const monthFormatters: Record<Locale, Intl.DateTimeFormat> = {
 export function formatMonth(date: Date, locale: Locale = "es"): string {
   const label = monthFormatters[locale].format(date);
   return `${label.charAt(0).toUpperCase() + label.slice(1)} ${date.getUTCFullYear()}`;
-}
-
-export function monthNames(locale: Locale): { value: string; label: string }[] {
-  return Array.from({ length: 12 }, (_, index) => {
-    const label = monthFormatters[locale].format(new Date(Date.UTC(2000, index, 1)));
-    return {
-      value: String(index + 1).padStart(2, "0"),
-      label: label.charAt(0).toUpperCase() + label.slice(1),
-    };
-  });
 }

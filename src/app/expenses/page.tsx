@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { prisma } from "@/lib/prisma";
-import { currentMonthKey, expenseYears, formatMonth, monthNames, parsePeriod, periodBounds } from "@/lib/date";
+import { currentMonthKey, expensePeriods, formatMonth, parseMonthKey, parsePeriod, periodBounds } from "@/lib/date";
 import { matchesSearch } from "@/lib/search";
 import { getTranslations } from "@/i18n/get-locale";
 import { PageContainer, PageTitle } from "@/components/PageContainer";
@@ -38,10 +38,6 @@ export default async function ExpensesPage({
   const period = parsePeriod(requestedPeriod) ?? { kind: "month", key: currentMonth };
   const month = period.kind === "month" ? period.key : period.kind === "year" ? String(period.year).padStart(4, "0") : "all";
   const bounds = periodBounds(period);
-  const monthLabel = period.kind === "month"
-    ? formatMonth(bounds!.start, locale)
-    : period.kind === "year" ? t.expenses.periodYear(period.year) : t.expenses.periodAll;
-
   const orderBy =
     field === "account"
       ? { account: { name: dir } }
@@ -67,12 +63,16 @@ export default async function ExpensesPage({
   ]);
 
   const hasExpenses = expenseDates.length > 0;
-  const years = expenseYears(
+  const periods = expensePeriods(
     expenseDates.map((expense) => expense.date),
-    Number(currentMonth.slice(0, 4)),
-    bounds?.start.getUTCFullYear() ?? Number(currentMonth.slice(0, 4)),
-  );
-  const months = monthNames(locale);
+    currentMonth,
+    month,
+  ).map(({ year, months }) => ({
+    year,
+    label: String(Number(year)),
+    yearLabel: t.expenses.periodYear(Number(year)),
+    months: months.map((key) => ({ value: key, label: formatMonth(parseMonthKey(key)!, locale) })),
+  }));
 
   // ponytail: filters in memory because Postgres can't ignore accents without raw SQL; the list
   // is already unpaginated. Move to a normalized column if a household ever outgrows this.
@@ -150,9 +150,8 @@ export default async function ExpensesPage({
           q={q}
           month={month}
           currentMonth={currentMonth}
-          monthLabel={monthLabel}
-          months={months}
-          years={years}
+          periodAll={t.expenses.periodAll}
+          periods={periods}
           sort={field}
           dir={dir}
           t={t.expenses.filters}
@@ -163,7 +162,7 @@ export default async function ExpensesPage({
         <p className="text-sm text-ink-muted">
           {q || !hasExpenses ? t.expenses.noResults : period.kind === "all"
             ? t.expenses.noExpensesAll
-            : t.expenses.noExpensesMonth(period.kind === "year" ? String(period.year) : monthLabel)}
+            : t.expenses.noExpensesMonth(period.kind === "year" ? String(period.year) : formatMonth(bounds!.start, locale))}
         </p>
       ) : (
         <div className={card}>

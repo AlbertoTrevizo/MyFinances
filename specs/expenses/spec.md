@@ -1,6 +1,6 @@
 # Spec: Gastos
 
-**Estado:** Aprobada el 2026-11-04. Filtro por mes (GAS-18 a GAS-23, GAS-33, GAS-34, D-5 y D-10) aprobado el 2026-11-24. GAS-18 precisado el 2026-11-24 (orden inválido por partes). GAS-21, GAS-22 y GAS-23 ajustados el 2026-11-24 tras la revisión de código. Filtro por año y por todas las fechas (GAS-18 a GAS-23 y GAS-33) y mensualidades sin leyenda (GAS-29) aprobados el 2026-11-25.
+**Estado:** Aprobada el 2026-11-04. Filtro por mes (GAS-18 a GAS-23, GAS-33, GAS-34, D-5 y D-10) aprobado el 2026-11-24. GAS-18 precisado el 2026-11-24 (orden inválido por partes). GAS-21, GAS-22 y GAS-23 ajustados el 2026-11-24 tras la revisión de código. Filtro por año y por todas las fechas (GAS-18 a GAS-23 y GAS-33) y mensualidades sin leyenda (GAS-29) aprobados el 2026-11-25. Selector de periodo en una sola lista (GAS-20 y GAS-21) aprobado el 2026-12-24.
 **Ruta:** `/expenses`
 
 ## Propósito
@@ -68,14 +68,11 @@ Registrar, consultar y corregir los gastos del hogar en pesos mexicanos, incluid
   - **Un año completo:** `month=AAAA`.
   - **Todas las fechas:** `month=all`, incluidas las mensualidades futuras.
   - Sin `month`, o con un valor inválido, se muestra el mes actual según la hora de México (`America/Mexico_City`). No hay rango libre, y los parámetros antiguos `from` y `to` se ignoran.
-- **GAS-20.** El selector de mes es un desplegable que muestra el periodo elegido: "Noviembre 2026", "Todo 2026" o "Todas las fechas".
-  - **Al abrirlo:** ofrece dos listas. La de mes empieza con "Todos los meses" y sigue de enero a diciembre. La de año empieza con "Todos los años" y sigue con los años de GAS-21.
-  - **Al cambiar cualquiera de las dos:** el filtro se aplica al instante, sin botón. Cambiar el año conserva el mes, y cambiar el mes conserva el año.
-  - **"Todos los meses"** con un año muestra el año completo.
-  - **"Todos los años"** muestra todas las fechas, y la lista de mes pasa a "Todos los meses".
-  - **Elegir un mes estando en "Todos los años"** muestra ese mes del año actual.
-  - **Para cerrarlo:** Escape o un clic fuera. Se puede usar con teclado.
-- **GAS-21.** La lista de años ofrece solo los años que tienen al menos un gasto, incluidas las mensualidades futuras, más el año actual y el del periodo que se está viendo, en orden ascendente. Un gasto con un año mal escrito agrega una sola opción.
+- **GAS-20.** El selector de periodo es una sola lista desplegable que muestra el periodo elegido: "Noviembre 2026", "Todo 2026" o "Todas las fechas".
+  - **Opciones:** empieza con "Todas las fechas" y sigue con los años, del más reciente al más antiguo. Cada año es un grupo con "Todo <año>" y sus meses de GAS-21, también del más reciente al más antiguo.
+  - **Al elegir una opción:** el filtro se aplica al instante, sin botón.
+  - **Para cerrarla sin cambiar nada:** Escape o un clic fuera. Se puede usar con teclado.
+- **GAS-21.** La lista ofrece solo los meses que tienen al menos un gasto, incluidas las mensualidades futuras, más el mes actual y el periodo que se está viendo, aunque no tengan gastos. Un año aparece solo si tiene algún mes en la lista o si es el periodo que se está viendo. Un gasto con una fecha mal escrita agrega solo su mes y su año.
 - **GAS-22.** La búsqueda encuentra texto dentro de la descripción, la categoría o la cuenta del periodo elegido, sin distinguir mayúsculas ni acentos: `cafe` encuentra `Café`. La `ñ` cuenta como `n`. Se aplica sola a los 300 ms de dejar de escribir, o al instante con Enter, y funciona aunque la página no haya terminado de cargar. Cambiar de periodo conserva la búsqueda. Con "Todas las fechas", la búsqueda revisa todo el historial.
 - **GAS-23.** "Limpiar filtros" quita la búsqueda y vuelve al mes actual con el orden inicial; lo que se estaba escribiendo no se vuelve a aplicar. Solo aparece si hay búsqueda o si el periodo elegido no es el mes actual.
 - **GAS-33.** Un periodo sin gastos muestra "No hay gastos en <mes>", "No hay gastos en <año>" o "No hay gastos" si es todas las fechas. Una búsqueda sin resultados muestra el mensaje de búsqueda actual.
