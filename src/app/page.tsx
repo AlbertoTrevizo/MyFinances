@@ -25,22 +25,22 @@ import { requireBook } from "@/lib/session";
 import { canWrite } from "@/lib/book-rules";
 
 const CHART_PALETTE = [
-  "#0F766E",
-  "#F59E0B",
-  "#8B5CF6",
-  "#0EA5E9",
-  "#DC2626",
-  "#02AD98",
-  "#EC4899",
-  "#65A30D",
+  "var(--primary)",
+  "var(--chart-amber)",
+  "var(--chart-violet)",
+  "var(--chart-blue)",
+  "var(--danger)",
+  "var(--chart-teal)",
+  "var(--chart-pink)",
+  "var(--chart-lime)",
 ];
 const CHART_SLICE_LIMIT = 6;
-const OTHER_COLOR = "#98A2B3";
+const OTHER_COLOR = "var(--chart-other)";
 
 const TYPE_COLORS: Record<(typeof EXPENSE_TYPES)[number], string> = {
-  needs: "#0F766E",
-  wants: "#F59E0B",
-  savings: "#8B5CF6",
+  needs: "var(--primary)",
+  wants: "var(--chart-amber)",
+  savings: "var(--chart-violet)",
 };
 
 export async function generateMetadata(): Promise<Metadata> {

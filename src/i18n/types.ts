@@ -31,6 +31,7 @@ export type Dictionary = {
     close: string;
     cancel: string;
     skipToContent: string;
+    darkMode: string;
     language: string;
     languages: { es: string; en: string };
     edit: string;

@@ -1,5 +1,5 @@
 export const buttonPrimary =
-  "inline-flex w-fit items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50";
+  "inline-flex w-fit items-center justify-center rounded-full bg-primary px-4 py-2 text-sm font-medium text-on-primary transition-colors hover:bg-primary-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50";
 
 export const inputField =
   "rounded-lg border border-line bg-surface px-3 py-2 text-base sm:text-sm text-ink placeholder:text-ink-faint transition-colors focus:border-primary focus:outline-2 focus:outline-offset-0 focus:outline-primary";
@@ -28,6 +28,6 @@ export const badge =
 
 export const expenseTypeBadge = {
   needs: "bg-primary-soft text-primary-strong",
-  wants: "bg-amber-50 text-amber-800",
-  savings: "bg-violet-50 text-violet-800",
+  wants: "bg-wants-soft text-wants",
+  savings: "bg-savings-soft text-savings",
 };

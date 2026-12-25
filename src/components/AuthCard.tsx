@@ -18,10 +18,10 @@ export function AuthCard({
       <div className="w-full max-w-md">
         <div className="mb-6 flex items-center justify-center gap-3">
           <Image src={logo} alt="" width={48} height={48} className="rounded-xl" />
-          <span className="font-semibold text-brand-navy">{appName}</span>
+          <span className="font-semibold text-auth-title">{appName}</span>
         </div>
-        <div className="rounded-3xl bg-surface p-6 shadow-[0_24px_80px_-24px_rgb(1_38_53_/_0.22)] sm:p-10">
-          <h1 className="mb-3 text-center text-2xl font-bold tracking-tight text-brand-navy">{title}</h1>
+        <div className="rounded-3xl bg-surface p-6 shadow-auth sm:p-10">
+          <h1 className="mb-3 text-center text-2xl font-bold tracking-tight text-auth-title">{title}</h1>
           {subtitle && <p className="mb-8 text-center text-sm leading-relaxed text-ink-muted">{subtitle}</p>}
           {children}
         </div>

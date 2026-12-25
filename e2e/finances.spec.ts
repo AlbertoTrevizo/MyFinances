@@ -303,3 +303,92 @@ test("create a shortcut key, post an expense and revoke the key", async ({ page,
   await persisted(page, () => expect(page.getByText("Aún no tienes una clave.")).toBeVisible());
   expect((await post()).status()).toBe(401);
 });
+
+const themeSwitch = (page: Page) => page.getByRole("switch", { name: "Modo oscuro" }).filter({ visible: true });
+const background = (page: Page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+const lightCanvas = "rgb(246, 247, 249)";
+const darkCanvas = "rgb(9, 23, 32)";
+
+test("theme follows the device with missing or invalid cookies", async ({ page }) => {
+  await seed(page);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await expect.poll(() => background(page)).toBe(darkCanvas);
+  await expect(themeSwitch(page)).toBeChecked();
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect.poll(() => background(page)).toBe(lightCanvas);
+  await expect(themeSwitch(page)).not.toBeChecked();
+  await page.context().addCookies([{ name: "theme", value: "invalid", url: browserUrl }]);
+  await page.emulateMedia({ colorScheme: "dark" });
+  const response = await page.reload();
+  expect(await response!.text()).not.toMatch(/<html\b[^>]*data-theme=/);
+  await expect.poll(() => background(page)).toBe(darkCanvas);
+  await expect(themeSwitch(page)).toBeChecked();
+});
+
+test("theme survives reload and keyboard toggle restores device preference", async ({ page }) => {
+  await seed(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/categories/new");
+  const toggle = themeSwitch(page);
+  const name = page.getByLabel("Nombre", { exact: true });
+  await name.fill("Café");
+  await expect.poll(() => background(page)).toBe(lightCanvas);
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await expect.poll(() => background(page)).toBe(darkCanvas);
+  await expect(name).toHaveValue("Café");
+  await fits(page);
+  const response = await page.reload();
+  expect(await response!.text()).toMatch(/<html\b[^>]*data-theme="dark"/);
+  await expect(toggle).toBeChecked();
+  await expect.poll(() => background(page)).toBe(darkCanvas);
+  await toggle.press("Space");
+  await expect(toggle).not.toBeChecked();
+  await expect.poll(() => background(page)).toBe(lightCanvas);
+  expect((await page.context().cookies()).some(cookie => cookie.name === "theme")).toBe(false);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(toggle).toBeChecked();
+  await expect.poll(() => background(page)).toBe(darkCanvas);
+});
+
+test("light override survives a server action and logout at 360px", async ({ page }) => {
+  await seed(page);
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/categories/new");
+  await expect(themeSwitch(page)).toBeChecked();
+  await themeSwitch(page).click();
+  await expect.poll(() => background(page)).toBe(lightCanvas);
+  await button(page, "EN").click();
+  await expect(page.getByRole("switch", { name: "Dark mode" })).not.toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await button(page, "Log out").click();
+  await expect(page).toHaveURL(/\/login$/);
+  await page.reload();
+  await expect(page.getByRole("switch", { includeHidden: true })).toHaveCount(0);
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect.poll(() => background(page)).toBe(lightCanvas);
+});
+
+test("both switches stay in sync when writing cookies fails", async ({ page }) => {
+  await seed(page);
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await page.evaluate(() => {
+    Object.defineProperty(document, "cookie", {
+      set() { throw new DOMException("Cookies blocked", "SecurityError"); },
+    });
+  });
+  await themeSwitch(page).click();
+  await expect(page.locator('[role="switch"][aria-checked="true"]')).toHaveCount(2);
+  await expect.poll(() => background(page)).toBe(darkCanvas);
+  await page.context().addCookies([{ name: "theme", value: "light", url: browserUrl }]);
+  await button(page, "EN").click();
+  await expect(page.getByRole("switch", { name: "Dark mode" })).toBeChecked();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect.poll(() => background(page)).toBe(darkCanvas);
+  await page.reload();
+  await expect.poll(() => background(page)).toBe(lightCanvas);
+});

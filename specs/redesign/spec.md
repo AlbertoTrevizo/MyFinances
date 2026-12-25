@@ -18,7 +18,7 @@ No cambia ninguna regla de datos. Siguen vigentes las reglas de accesibilidad de
 - **RED-5.** La letra cambia de Geist a Plus Jakarta Sans. Los montos usan la misma letra con números de ancho fijo, en vez de la monoespaciada.
 
 ### Menú lateral
-- **RED-6.** El menú sigue el estilo de `reference.jpg`:
+- **RED-6.** Los colores descritos corresponden al modo claro. Para el oscuro, ver [Modo oscuro](../dark-mode/spec.md). El menú sigue el estilo de `reference.jpg`:
   - Fondo blanco, con el logo y el nombre arriba.
   - Opciones más amplias, con icono.
   - La opción activa va rellena del color principal, con texto blanco.
@@ -26,7 +26,7 @@ No cambia ninguna regla de datos. Siguen vigentes las reglas de accesibilidad de
   - En el celular sigue siendo la barra horizontal de hoy, con el estilo nuevo.
 
 ### Tablas
-- **RED-7.** Las tablas siguen el estilo de `reference.jpg`:
+- **RED-7.** Los colores descritos corresponden al modo claro. Para el oscuro, ver [Modo oscuro](../dark-mode/spec.md). Las tablas siguen el estilo de `reference.jpg`:
   - Cada tabla va en una tarjeta blanca con esquinas redondeadas.
   - El encabezado usa texto pequeño gris. Solo la columna por la que se ordena muestra una flecha: hacia arriba si es ascendente y hacia abajo si es descendente. Las demás columnas no llevan icono.
   - Las filas son más altas, con separadores y un fondo suave al pasar el cursor.

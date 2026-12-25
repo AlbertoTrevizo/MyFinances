@@ -1,26 +1,48 @@
 @import "tailwindcss";
 
 :root {
-  --canvas: #f6f7f9;
-  --surface: #ffffff;
-  --field: #eef2f4;
-  --line: #e7e9ee;
-  --ink: #14171f;
-  --ink-muted: #667085;
-  --ink-faint: #6b7280;
-  --primary: #0f766e;
-  --primary-strong: #115e59;
-  --primary-soft: #e6f6f3;
+  --dark-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a9bfc9' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  --picker-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  color-scheme: light dark;
+  --canvas: light-dark(#f6f7f9, #091720);
+  --surface: light-dark(#ffffff, #112630);
+  --field: light-dark(#eef2f4, #1b3642);
+  --line: light-dark(#e7e9ee, #304853);
+  --ink: light-dark(#14171f, #f2f8fa);
+  --ink-muted: light-dark(#667085, #bdced6);
+  --ink-faint: light-dark(#6b7280, #a9bfc9);
+  --primary: light-dark(#0f766e, #55dfcb);
+  --primary-strong: light-dark(#115e59, #92f4e2);
+  --primary-soft: light-dark(#e6f6f3, #123d3c);
   --brand-navy: #012635;
   --brand-teal: #02ad98;
   --brand-mint: #01f2c5;
-  --success: #16a34a;
-  --success-strong: #15803d;
-  --success-soft: #eafaf0;
-  --danger: #dc2626;
-  --danger-strong: #b91c1c;
-  --danger-soft: #fdecec;
-  --shadow-card: 0 1px 2px 0 rgb(20 23 31 / 0.04), 0 1px 1px 0 rgb(20 23 31 / 0.03);
+  --success: light-dark(#16a34a, #62df96);
+  --success-strong: light-dark(#15803d, #91efb5);
+  --success-soft: light-dark(#eafaf0, #153b30);
+  --danger: light-dark(#dc2626, #ff9096);
+  --danger-strong: light-dark(#b91c1c, #ffb3b5);
+  --danger-soft: light-dark(#fdecec, #44262e);
+  --on-primary: light-dark(#ffffff, #012635);
+  --on-danger: light-dark(#ffffff, #350d14);
+  --auth-title: light-dark(#012635, #e3f6fa);
+  --wants: light-dark(var(--color-amber-800), #ffd080);
+  --wants-soft: light-dark(var(--color-amber-50), #41321d);
+  --savings: light-dark(var(--color-violet-800), #d6bfff);
+  --savings-soft: light-dark(var(--color-violet-50), #34284a);
+  --chart-amber: light-dark(#f59e0b, #ffc15e);
+  --chart-violet: light-dark(#8b5cf6, #bc9aff);
+  --chart-blue: light-dark(#0ea5e9, #59c7ff);
+  --chart-teal: light-dark(#02ad98, #28b3ad);
+  --chart-pink: light-dark(#ec4899, #fa87c4);
+  --chart-lime: light-dark(#65a30d, #a1d657);
+  --chart-other: light-dark(#98a2b3, #afbfce);
+  --shadow-card: 0 1px 2px 0 light-dark(rgb(20 23 31 / 0.04), rgb(0 0 0 / 0.24)),
+    0 1px 1px 0 light-dark(rgb(20 23 31 / 0.03), rgb(0 0 0 / 0.18));
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 @theme inline {
@@ -43,8 +65,29 @@
   --color-danger: var(--danger);
   --color-danger-strong: var(--danger-strong);
   --color-danger-soft: var(--danger-soft);
+  --color-on-primary: var(--on-primary);
+  --color-on-danger: var(--on-danger);
+  --color-auth-title: var(--auth-title);
+  --color-wants: var(--wants);
+  --color-wants-soft: var(--wants-soft);
+  --color-savings: var(--savings);
+  --color-savings-soft: var(--savings-soft);
   --shadow-card: var(--shadow-card);
+  --shadow-auth: 0 24px 80px -24px light-dark(rgb(1 38 53 / 0.22), rgb(0 0 0 / 0.55));
   --font-sans: var(--font-sans-brand);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --switch-offset: 28px;
+    --picker-arrow: var(--dark-arrow);
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --switch-offset: 28px;
+  --picker-arrow: var(--dark-arrow);
 }
 
 body {
@@ -80,6 +123,7 @@ dialog:modal {
 }
 
 dialog::backdrop {
+  background: light-dark(rgb(0 0 0 / 0.4), rgb(0 0 0 / 0.65));
   overflow: hidden;
   overscroll-behavior: contain;
 }
@@ -110,7 +154,7 @@ dialog::backdrop {
     width: 2.25rem;
     height: auto;
     margin: 0;
-    background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") center / 1rem no-repeat;
+    background: var(--surface) var(--picker-arrow) center / 1rem no-repeat;
     transition: transform 150ms ease-out;
   }
 
@@ -166,7 +210,7 @@ dialog::backdrop {
 .auth-brand-panel {
   background:
     radial-gradient(ellipse at 85% 15%, rgb(1 242 197 / 0.12), transparent 60%),
-    linear-gradient(135deg, var(--brand-navy) 0%, #0b3b4a 55%, var(--primary) 100%);
+    linear-gradient(135deg, var(--brand-navy) 0%, #0b3b4a 55%, #0f766e 100%);
   translate: 0 0;
 }
 
@@ -218,5 +262,66 @@ dialog::backdrop {
   .auth-switcher .auth-hero,
   .auth-submit {
     transition: none;
+  }
+}
+
+.theme-switch {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-around;
+  width: 56px;
+  height: 28px;
+  border-radius: 999px;
+  cursor: pointer;
+  background: light-dark(#e5e5e5, #07151e);
+  box-shadow:
+    inset 2px 3px 5px rgb(0 0 0 / 0.2),
+    inset -2px -2px 4px light-dark(white, rgb(159 207 223 / 0.18)),
+    1px 3px 6px rgb(0 0 0 / 0.16);
+}
+
+.theme-switch::before {
+  content: "";
+  position: absolute;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #ffc85a, #ed8b00);
+  box-shadow: inset 1px 2px 3px rgb(255 255 255 / 0.4), 1px 2px 4px rgb(0 0 0 / 0.28);
+  transform: translateX(var(--switch-offset, 0px));
+}
+
+.theme-switch svg {
+  position: relative;
+  width: 14px;
+  color: light-dark(white, var(--ink-faint));
+}
+
+.theme-switch svg:last-child {
+  color: light-dark(#696969, #352109);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .theme-switch::before {
+    transition: transform 180ms ease-out;
+  }
+
+  .theme-switch svg {
+    transition: color 180ms ease-out;
+  }
+}
+
+@media (forced-colors: active) {
+  .theme-switch,
+  .theme-switch::before {
+    outline: 1px solid ButtonText;
+  }
+
+  .theme-switch:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 3px;
   }
 }

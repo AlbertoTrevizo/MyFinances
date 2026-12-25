@@ -50,6 +50,7 @@ const en: Dictionary = {
     close: "Close",
     cancel: "Cancel",
     skipToContent: "Skip to content",
+    darkMode: "Dark mode",
     language: "Language",
     languages: { es: "ES", en: "EN" },
     edit: "Edit",

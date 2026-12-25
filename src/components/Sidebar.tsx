@@ -3,6 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
+import { ThemeSwitch } from "./ThemeSwitch";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { HomeIcon, ExpensesIcon, AccountsIcon, CategoriesIcon, BudgetIcon, BooksIcon, PhoneIcon, UsersIcon, LogoutIcon } from "./icons";
 import { BookSwitcher } from "@/app/books/BookSwitcher";
@@ -16,6 +17,7 @@ export function Sidebar({
   appName,
   nav,
   locale,
+  themeLabel,
   languageLabel,
   languageLabels,
   userEmail,
@@ -28,6 +30,7 @@ export function Sidebar({
   appName: string;
   nav: Dictionary["nav"];
   locale: Locale;
+  themeLabel: string;
   languageLabel: string;
   languageLabels: Record<Locale, string>;
   userEmail: string;
@@ -55,8 +58,8 @@ export function Sidebar({
 
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface md:sticky md:top-0 md:flex md:h-screen md:w-64 md:shrink-0 md:flex-col md:border-b-0 md:border-r">
-      <div className="flex items-center justify-between gap-3 px-4 py-3 md:px-5 md:py-6">
-        <Link href="/" className="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+      <div className="flex items-center justify-between gap-3 px-4 py-3 max-[390px]:gap-1 max-[390px]:px-2 md:px-5 md:py-6">
+        <Link href="/" className="flex min-w-0 items-center gap-3 rounded-lg max-[390px]:gap-1 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <Image
             src={logo}
             width={36}
@@ -65,11 +68,12 @@ export function Sidebar({
             alt=""
             className="h-8 w-8 shrink-0 rounded-lg md:h-9 md:w-9"
           />
-          <span className="text-base font-semibold text-ink md:text-lg">
+          <span className="truncate text-base font-semibold text-ink md:text-lg">
             {appName}
           </span>
         </Link>
         <div className="flex shrink-0 items-center gap-2 md:hidden">
+          <ThemeSwitch label={themeLabel} />
           <LanguageSwitcher locale={locale} label={languageLabel} labels={languageLabels} />
           <form action={logout}>
             <button type="submit" aria-label={logoutLabel} className={`${iconButton} h-9 w-9`}>
@@ -93,7 +97,7 @@ export function Sidebar({
               aria-current={active ? "page" : undefined}
               className={`flex shrink-0 items-center gap-3 rounded-full px-3.5 py-2.5 text-[15px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:rounded-xl ${
                 active
-                  ? "bg-primary text-white shadow-sm"
+                  ? "bg-primary text-on-primary shadow-sm"
                   : "text-ink-muted hover:bg-canvas hover:text-ink"
               }`}
             >
@@ -104,8 +108,9 @@ export function Sidebar({
         })}
       </nav>
 
-      <div className="hidden md:block md:px-3 md:py-4">
+      <div className="hidden items-center justify-between md:flex md:px-3 md:py-4">
         <LanguageSwitcher locale={locale} label={languageLabel} labels={languageLabels} />
+        <ThemeSwitch label={themeLabel} />
       </div>
 
       <div className="hidden border-t border-line px-3 py-3 md:block md:px-3 md:py-4">

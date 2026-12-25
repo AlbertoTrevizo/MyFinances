@@ -45,7 +45,7 @@ export function DeleteButton({
           <button
             type="button"
             disabled={isPending}
-            className="inline-flex flex-1 items-center justify-center rounded-lg bg-danger px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-danger-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50"
+            className="inline-flex flex-1 items-center justify-center rounded-lg bg-danger px-4 py-2 text-sm font-medium text-on-danger transition-colors hover:bg-danger-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:pointer-events-none disabled:opacity-50"
             onClick={() => {
               startTransition(async () => {
                 await action();

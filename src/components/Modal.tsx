@@ -33,7 +33,7 @@ export function Modal({
       aria-labelledby={titleId}
       {...({ closedby: "any" } as object)}
       onClose={onClose}
-      className={`m-auto max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto ${closeLabel ? "max-w-2xl p-4 sm:p-6" : "max-w-md p-6"} text-left text-ink backdrop:bg-black/40 ${card}`}
+      className={`m-auto max-h-[90vh] w-[calc(100%-2rem)] overflow-y-auto ${closeLabel ? "max-w-2xl p-4 sm:p-6" : "max-w-md p-6"} text-left text-ink ${card}`}
       onClick={(event) => {
         const dialog = event.currentTarget;
         if ("closedBy" in HTMLDialogElement.prototype || event.target !== dialog) return;

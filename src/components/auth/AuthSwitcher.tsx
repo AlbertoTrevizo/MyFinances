@@ -48,9 +48,9 @@ export function AuthSwitcher({
       <div className="w-full max-w-[920px]">
         <div className="mb-6 flex items-center justify-center gap-3 md:hidden">
           <Image src={logo} alt="" width={48} height={48} className="rounded-xl" />
-          <span className="font-semibold text-brand-navy">{appName}</span>
+          <span className="font-semibold text-auth-title">{appName}</span>
         </div>
-        <div className="auth-switcher relative isolate grid rounded-3xl bg-surface shadow-[0_24px_80px_-24px_rgb(1_38_53_/_0.22)] md:grid-cols-2" data-view={view}>
+        <div className="auth-switcher relative isolate grid rounded-3xl bg-surface shadow-auth md:grid-cols-2" data-view={view}>
           {(["login", "register"] as const).map((name) => {
             const active = view === name;
             const content = name === "login" ? login : register;
@@ -66,7 +66,7 @@ export function AuthSwitcher({
                   id={`auth-${name}-heading`}
                   ref={name === "login" ? loginHeading : registerHeading}
                   tabIndex={-1}
-                  className="mb-6 text-center text-2xl font-bold tracking-tight text-brand-navy outline-none sm:text-3xl"
+                  className="mb-6 text-center text-2xl font-bold tracking-tight text-auth-title outline-none sm:text-3xl"
                 >
                   {content.heading}
                 </h1>
