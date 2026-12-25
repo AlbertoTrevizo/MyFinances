@@ -24,14 +24,23 @@ export function monthKey(date: Date): string {
   return `${String(date.getUTCFullYear()).padStart(4, "0")}-${String(date.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-const currentMonthFormatter = new Intl.DateTimeFormat("en-CA", {
+const currentDateFormatter = new Intl.DateTimeFormat("en-CA", {
   year: "numeric",
   month: "2-digit",
+  day: "2-digit",
   timeZone: "America/Mexico_City",
 });
 
+export function currentDateKey(now: Date = new Date()): string {
+  return currentDateFormatter.format(now);
+}
+
+export function formatMexicoDate(instant: Date, locale: Locale): string {
+  return formatDate(inputValueToDate(currentDateKey(instant))!, locale);
+}
+
 export function currentMonthKey(now: Date = new Date()): string {
-  return currentMonthFormatter.format(now).slice(0, 7);
+  return currentDateKey(now).slice(0, 7);
 }
 
 export function parseMonthKey(value: string): Date | null {

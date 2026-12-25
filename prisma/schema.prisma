@@ -77,6 +77,7 @@ model Book {
   categories  Category[]
   expenses    Expense[]
   budgets     Budget[]
+  quickAddKeys QuickAddKey[]
   activeFor   User[]           @relation("ActiveBook")
 
   @@index([ownerId])
@@ -129,6 +130,7 @@ model User {
   activeBook          Book?        @relation("ActiveBook", fields: [activeBookId], references: [id], onDelete: SetNull)
   ownedBooks          Book[]       @relation("OwnedBooks")
   memberships         BookMember[]
+  quickAddKey         QuickAddKey?
 }
 
 model UserToken {
@@ -180,4 +182,19 @@ model Expense {
   book       Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
 
   @@unique([id, bookId])
+}
+
+model QuickAddKey {
+  id              String    @id @default(cuid())
+  tokenHash       String    @unique
+  userId          String    @unique
+  user            User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bookId          String
+  book            Book      @relation(fields: [bookId], references: [id], onDelete: Cascade)
+  createdAt       DateTime  @default(now())
+  lastUsedAt      DateTime?
+  lastExpenseAt   DateTime?
+  lastExpenseHash String?
+
+  @@index([bookId])
 }

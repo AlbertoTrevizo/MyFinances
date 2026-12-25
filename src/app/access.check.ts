@@ -66,6 +66,8 @@ function hasServerDirective(statements: ts.NodeArray<ts.Statement>): boolean {
 
 for (const file of files) {
   const relative = path.relative(app, file).split(path.sep).join("/");
+  // Only this handler authenticates with a personal key instead of a session.
+  if (relative === "api/quick-expense/route.ts") continue;
   if (/^route\.(ts|tsx|js|jsx)$/.test(path.basename(file)) && !relative.startsWith("api/auth/google/")) {
     fail(file, "route", "decide access for this route before exempting it");
     continue;
@@ -73,7 +75,7 @@ for (const file of files) {
   if (exemptions.some((route) => relative.startsWith(`${route}/`))) continue;
 
   const source = program.getSourceFile(file)!;
-  const finance = relative === "page.tsx" || /^(expenses|accounts|categories|budget)\//.test(relative);
+  const finance = relative === "page.tsx" || /^(expenses|accounts|categories|budget|shortcut)\//.test(relative);
   const actionGuard: Guard = finance ? "writer" : relative.startsWith("users/") ? "admin" : "user";
   const pageGuard: Guard = finance
     ? /(?:^|\/)new\/|(?:^|\/)\[id\]\/edit\//.test(relative) ? "writer" : "book"
@@ -92,7 +94,6 @@ for (const file of files) {
 
   const server = hasServerDirective(source.statements);
   const page = path.basename(file) === "page.tsx";
-  const guard = server ? actionGuard : pageGuard;
   if (!page && !server) continue;
 
   const moduleSymbol = checker.getSymbolAtLocation(source);
@@ -108,6 +109,8 @@ for (const file of files) {
     if (!declaration) continue;
     const signatures = checker.getTypeOfSymbolAtLocation(symbol, declaration).getCallSignatures();
     if (!signatures.length && !page) continue;
+    const guard = relative === "shortcut/actions.ts" && exported.name === "deleteKey"
+      ? "user" : server ? actionGuard : pageGuard;
     const guarded = signatures.some((signature) => {
       const fn = signature.getDeclaration();
       return fn && (ts.isFunctionDeclaration(fn) || ts.isFunctionExpression(fn) || ts.isArrowFunction(fn))

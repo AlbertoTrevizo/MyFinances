@@ -5,13 +5,13 @@ import proxy from "./proxy";
 
 for (const route of [
   "/login", "/register", "/confirm-email", "/forgot-password", "/reset-password",
-  "/api/auth/google", "/api/auth/google/callback",
+  "/api/auth/google", "/api/auth/google/callback", "/api/quick-expense",
 ]) {
   const response = proxy(new NextRequest(`https://example.com${route}`));
   assert.equal(response.headers.get("x-middleware-next"), "1", route);
 }
 
-for (const route of ["/", "/expenses", "/users", "/complete-profile", "/login/private"]) {
+for (const route of ["/", "/expenses", "/users", "/complete-profile", "/login/private", "/shortcut", "/api/quick-expense/x"]) {
   for (const cookie of ["", "session="]) {
     const response = proxy(new NextRequest(`https://example.com${route}`, {
       headers: { cookie },

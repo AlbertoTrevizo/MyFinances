@@ -138,3 +138,12 @@ export function LogoutIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export function PhoneIcon({ className }: IconProps) {
+  return (
+    <svg className={className} {...base}>
+      <rect x="6" y="2" width="12" height="20" rx="3" />
+      <path d="M10 18h4" />
+    </svg>
+  );
+}

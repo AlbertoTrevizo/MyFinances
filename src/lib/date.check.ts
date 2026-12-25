@@ -1,10 +1,20 @@
 // Run: npx tsx src/lib/date.check.ts
 import { deepStrictEqual } from "node:assert";
-import { currentMonthKey, dateToInputValue, expensePeriods, formatDate, formatMonth, inputValueToDate, monthBounds, monthKey, parseMonthKey, parsePeriod, periodBounds, previousMonthKey } from "./date";
+import { currentDateKey, currentMonthKey, dateToInputValue, expensePeriods, formatDate, formatMexicoDate, formatMonth, inputValueToDate, monthBounds, monthKey, parseMonthKey, parsePeriod, periodBounds, previousMonthKey } from "./date";
 
 const assert = (c: boolean, m: string) => {
   if (!c) throw new Error(m);
 };
+deepStrictEqual(currentDateKey(new Date("2026-06-12T00:00:00Z")), "2026-06-11");
+deepStrictEqual(currentDateKey(new Date("2026-06-12T06:00:00Z")), "2026-06-12");
+deepStrictEqual(currentDateKey(new Date("2027-01-01T05:59:59Z")), "2026-12-31");
+deepStrictEqual(currentDateKey(new Date("2027-01-01T06:00:00Z")), "2027-01-01");
+const evening = new Date("2026-12-25T01:50:00Z");
+const midnight = new Date("2026-12-25T06:00:00Z");
+deepStrictEqual(formatMexicoDate(evening, "es"), "24 dic 2026");
+deepStrictEqual(formatMexicoDate(evening, "en"), "Dec 24, 2026");
+deepStrictEqual(formatMexicoDate(midnight, "es"), "25 dic 2026");
+deepStrictEqual(formatMexicoDate(midnight, "en"), "Dec 25, 2026");
 const utcDate = new Date("2026-11-24T00:00:00Z");
 assert(formatDate(utcDate) === "24 nov 2026", "GAS-16: default Spanish date uses UTC rather than the previous Mexican day");
 assert(formatDate(utcDate, "es") === "24 nov 2026", "GAS-16: Spanish date uses UTC");

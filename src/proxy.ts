@@ -10,6 +10,7 @@ const PUBLIC_PATHS = [
   "/reset-password",
   "/api/auth/google",
   "/api/auth/google/callback",
+  "/api/quick-expense",
 ];
 
 // Only check cookie presence here; pages and actions validate the session.

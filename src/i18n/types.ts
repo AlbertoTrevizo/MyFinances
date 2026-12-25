@@ -4,6 +4,7 @@ export type Dictionary = {
     description: string;
   };
   nav: {
+    shortcut: string;
     label: string;
     home: string;
     expenses: string;
@@ -12,6 +13,18 @@ export type Dictionary = {
     budget: string;
     books: string;
     users: string;
+  };
+  quickExpense: {
+    unauthorized: string;
+    invalidBody: string;
+    duplicate: string;
+    saved: (description: string, amount: string, account: string) => string;
+  };
+  shortcut: {
+    key: string; none: string; target: string; created: string; used: string; never: string;
+    create: string; replace: string; confirmReplace: string; remove: string; confirmRemove: string;
+    readOnly: string; once: string; copy: string; copied: string; copyFailed: string;
+    warning: string; setup: string; endpoint: string; unavailable: string; steps: string[];
   };
   common: {
     actions: string;

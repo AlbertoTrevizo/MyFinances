@@ -4,7 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { HomeIcon, ExpensesIcon, AccountsIcon, CategoriesIcon, BudgetIcon, BooksIcon, UsersIcon, LogoutIcon } from "./icons";
+import { HomeIcon, ExpensesIcon, AccountsIcon, CategoriesIcon, BudgetIcon, BooksIcon, PhoneIcon, UsersIcon, LogoutIcon } from "./icons";
 import { BookSwitcher } from "@/app/books/BookSwitcher";
 import logo from "@/assets/logo.png";
 import { logout } from "@/app/login/actions";
@@ -46,6 +46,7 @@ export function Sidebar({
     { href: "/categories", label: nav.categories, icon: CategoriesIcon },
     { href: "/budget", label: nav.budget, icon: BudgetIcon },
     { href: "/books", label: nav.books, icon: BooksIcon },
+    { href: "/shortcut", label: nav.shortcut, icon: PhoneIcon },
     ...(isAdmin ? [{ href: "/users", label: nav.users, icon: UsersIcon }] : []),
   ];
 
@@ -82,7 +83,7 @@ export function Sidebar({
         <BookSwitcher activeBook={activeBook} books={books} label={activeBookLabel} />
       </div>
 
-      <nav aria-label={nav.label} className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-1 md:flex-col md:gap-1 md:overflow-visible md:px-3 md:pb-0">
+      <nav aria-label={nav.label} className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-1 md:flex-col md:gap-1 md:overflow-y-auto md:px-3 md:pb-0">
         {links.map(({ href, label, icon: Icon }) => {
           const active = isActive(href);
           return (
