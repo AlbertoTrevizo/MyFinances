@@ -32,6 +32,7 @@ No cambia ninguna regla de datos. Siguen vigentes las reglas de accesibilidad de
   - Las filas son más altas, con separadores y un fondo suave al pasar el cursor.
   - La primera columna va en negritas y las secundarias en gris.
   - El tipo de gasto y la marca de MSI se muestran como etiquetas redondeadas de color suave.
+  - La casilla para sumar (GAS-35) no cuenta como primera columna.
 - **RED-8.** Los botones de cada fila (editar, eliminar, cambiar rol) no cambian. No se agregan menús "…" ni paginación.
 
 ### Inicio: tarjeta de lo gastado

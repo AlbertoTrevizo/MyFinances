@@ -352,6 +352,14 @@ export type Dictionary = {
     periodYear: (year: number) => string;
     periodAll: string;
     msiBadge: string;
+    selection: {
+      selectAll: string;
+      selectRow: string;
+      count: string;
+      total: string;
+      clear: string;
+      msiExcluded: string;
+    };
     filters: {
       searchLabel: string;
       searchPlaceholder: string;

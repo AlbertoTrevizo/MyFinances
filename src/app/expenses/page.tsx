@@ -99,6 +99,7 @@ export default async function ExpensesPage({
 
   const tableCopy = {
     caption: t.expenses.title,
+    selection: t.expenses.selection,
     actionsLabel: t.common.actions,
     tableDate: t.expenses.tableDate,
     tableDescription: t.expenses.tableDescription,

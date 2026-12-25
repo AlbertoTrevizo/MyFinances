@@ -1,6 +1,6 @@
 # Spec: Gastos
 
-**Estado:** Aprobada el 2026-11-04. Filtro por mes (GAS-18 a GAS-23, GAS-33, GAS-34, D-5 y D-10) aprobado el 2026-11-24. GAS-18 precisado el 2026-11-24 (orden inválido por partes). GAS-21, GAS-22 y GAS-23 ajustados el 2026-11-24 tras la revisión de código. Filtro por año y por todas las fechas (GAS-18 a GAS-23 y GAS-33) y mensualidades sin leyenda (GAS-29) aprobados el 2026-11-25. Selector de periodo en una sola lista (GAS-20 y GAS-21) aprobado el 2026-12-24.
+**Estado:** Aprobada el 2026-11-04. Filtro por mes (GAS-18 a GAS-23, GAS-33, GAS-34, D-5 y D-10) aprobado el 2026-11-24. GAS-18 precisado el 2026-11-24 (orden inválido por partes). GAS-21, GAS-22 y GAS-23 ajustados el 2026-11-24 tras la revisión de código. Filtro por año y por todas las fechas (GAS-18 a GAS-23 y GAS-33) y mensualidades sin leyenda (GAS-29) aprobados el 2026-11-25. Selector de periodo en una sola lista (GAS-20 y GAS-21) aprobado el 2026-12-24. Suma de gastos seleccionados (GAS-16, GAS-29 y GAS-35 a GAS-37) aprobada el 2026-12-24.
 **Ruta:** `/expenses`
 
 ## Propósito
@@ -58,9 +58,23 @@ Registrar, consultar y corregir los gastos del hogar en pesos mexicanos, incluid
 - **GAS-15.** Los totales ignoran los gastos con `excludeFromTotals: true`. Las mensualidades cuentan en el mes de su fecha, aunque sea futuro.
 
 ### Listado
-- **GAS-16.** La tabla muestra fecha, descripción, cuenta, categoría, tipo y monto. Muestra todos los resultados, sin paginación.
+- **GAS-16.** La tabla muestra una casilla para sumar (GAS-35), fecha, descripción, cuenta, categoría, tipo y monto. Muestra todos los resultados, sin paginación.
 - **GAS-17.** Un gasto con notas muestra un botón con icono; al hacer clic, tocarlo o pulsar Enter aparece el texto, y Escape o un clic fuera lo cierran.
 - **GAS-18.** El orden inicial es por fecha descendente. Se puede ordenar por cualquier columna: la primera vez ascendente y, al repetir el clic, se invierte. En la URL, una columna inválida usa la columna inicial y una dirección inválida usa la dirección inicial, cada una por separado: `?sort=x&dir=asc` ordena por fecha ascendente. Ordenar conserva la búsqueda y el periodo.
+
+### Sumar gastos seleccionados
+- **GAS-35.** Cada fila de la tabla empieza con una casilla para sumar su monto. Seleccionar no cambia ningún dato, así que también está disponible con permiso de Lectura (LIB-3).
+  - **Compra original de MSI:** no tiene casilla, porque no cuenta en los totales (GAS-15). Los lectores de pantalla oyen el motivo.
+  - **Mensualidades:** sí se pueden seleccionar, también las futuras, aunque no se puedan editar (GAS-29).
+  - **Casilla del encabezado:** selecciona o quita todas las filas de la lista que tienen casilla. Si solo hay algunas seleccionadas, se ve en estado intermedio. Si ninguna fila tiene casilla, está deshabilitada.
+- **GAS-36.** Con al menos un gasto seleccionado aparece una barra con la cantidad, la suma y el botón "Quitar selección": "Seleccionados: 5 · Total: $1,234.56".
+  - La barra queda fija en la parte baja de la pantalla mientras la tabla está a la vista, también en el celular, y no tapa la fila que tiene el foco del teclado.
+  - Los lectores de pantalla oyen la cantidad y la suma cada vez que cambian.
+- **GAS-37.** La suma solo incluye gastos de la lista que se está viendo.
+  - Ordenar conserva la selección. Cambiar la búsqueda o el periodo la quita.
+  - Al editar el monto de un gasto seleccionado, la suma se actualiza. Si el gasto se elimina o deja de aparecer en la lista, sale de la suma.
+  - Editar una compra a MSI vuelve a crear sus mensualidades (GAS-30), así que las que estaban seleccionadas dejan de estarlo.
+  - La selección no se guarda: se pierde al recargar o salir de la página.
 
 ### Filtros
 - **GAS-19.** La lista muestra un periodo, que va en la URL en el parámetro `month`:
@@ -88,7 +102,7 @@ Registrar, consultar y corregir los gastos del hogar en pesos mexicanos, incluid
 - **GAS-27.** Editar un gasto normal solo cambia ese registro.
 
 ### Cambios en compras a MSI
-- **GAS-29.** Las mensualidades no se editan ni se eliminan. Su fila no ofrece lápiz, doble clic ni botón de eliminar, y su descripción va en gris, más tenue que la de los gastos normales. Los lectores de pantalla oyen que se cambian desde la compra original; ese aviso no se ve. El servidor también rechaza esos cambios.
+- **GAS-29.** Las mensualidades no se editan ni se eliminan, pero sí se pueden seleccionar para sumarlas (GAS-35). Su fila no ofrece lápiz, doble clic ni botón de eliminar, y su descripción va en gris, más tenue que la de los gastos normales. Los lectores de pantalla oyen que se cambian desde la compra original; ese aviso no se ve. El servidor también rechaza esos cambios.
 - **GAS-30.** Editar el registro original, desde el modal o en la tabla, regenera todas sus mensualidades en la misma transacción, también las de meses pasados:
   - **Copian del original:** descripción, notas, cuenta, categoría y tipo (GAS-12).
   - **Se recalculan:** montos (GAS-13) y fechas (GAS-14), con el día de corte vigente de la cuenta.

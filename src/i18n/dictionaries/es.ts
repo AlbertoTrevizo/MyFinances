@@ -402,6 +402,14 @@ const es: Dictionary = {
     periodYear: (year) => `Todo ${year}`,
     periodAll: "Todas las fechas",
     msiBadge: "MSI",
+    selection: {
+      selectAll: "Seleccionar todos",
+      selectRow: "Seleccionar para sumar",
+      count: "Seleccionados",
+      total: "Total",
+      clear: "Quitar selección",
+      msiExcluded: "La compra original no se suma; se suman sus mensualidades.",
+    },
     filters: {
       searchLabel: "Buscar",
       searchPlaceholder: "Buscar por descripción, categoría o cuenta",

@@ -18,6 +18,7 @@ import {
   updateExpenseField,
   type EditableExpenseField,
 } from "@/app/expenses/actions";
+import { SelectionBar, SelectionCell, SelectionHeader, useRowSelection } from "./RowSelection";
 
 type Option = { id: string; label: string };
 
@@ -39,6 +40,7 @@ type Row = {
 
 export type ExpensesTableCopy = {
   caption: string;
+  selection: Dictionary["expenses"]["selection"];
   actionsLabel: string;
   tableDate: string;
   tableDescription: string;
@@ -84,6 +86,7 @@ export function ExpensesTable({
   query: { q: string; month: string };
 }) {
   const captionId = useId();
+  const selection = useRowSelection(expenses, `${query.month}|${query.q}`);
   const cancelled = useRef(false);
   const [editingCell, setEditingCell] = useState<{
     id: string;
@@ -144,10 +147,11 @@ export function ExpensesTable({
   return (
     <>
       <div role="region" tabIndex={0} aria-labelledby={captionId} className="relative max-w-full overflow-x-auto rounded-2xl">
-        <table className="w-full min-w-[720px] text-left text-sm">
+        <table className="w-full min-w-[764px] text-left text-sm [&_:focus]:scroll-mb-28">
           <caption id={captionId} className="sr-only">{copy.caption}</caption>
           <thead className="border-b border-line bg-surface text-xs font-medium text-ink-muted">
-            <tr className="[&>th:not(:nth-child(2))]:whitespace-nowrap">
+            <tr className="[&>th:not(:nth-child(3))]:whitespace-nowrap">
+              <SelectionHeader selection={selection} copy={copy.selection} />
               {header(copy.tableDate, "date")}
               {header(copy.tableDescription, "description")}
               {header(copy.tableAccount, "account")}
@@ -165,6 +169,12 @@ export function ExpensesTable({
                   expense.excludeFromTotals ? "bg-canvas" : ""
                 }`}
               >
+                <SelectionCell
+                  selection={selection}
+                  copy={copy.selection}
+                  row={expense}
+                  describedBy={`${captionId}-${expense.id}`}
+                />
                 <td
                   className="whitespace-nowrap px-4 py-3.5 tabular-nums text-ink-muted"
                   onDoubleClick={() => startEditing(expense, "date")}
@@ -394,6 +404,7 @@ export function ExpensesTable({
         </table>
       </div>
 
+      <SelectionBar selection={selection} copy={copy.selection} locale={locale} />
       {fieldError && <p className="mt-2 text-sm text-danger">{fieldError}</p>}
 
       <EditExpenseModal

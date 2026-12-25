@@ -294,9 +294,26 @@ export default async function Home({
           <p className="text-sm text-ink-muted">{t.home.noExpensesMonth}</p>
         ) : (
           <MonthExpensesTable
-            expenses={monthExpenses}
+            expenses={monthExpenses.map(({ id, date, description, amountCents, type, excludeFromTotals, account, category }) => ({
+              id, date, description, amountCents, type, excludeFromTotals,
+              account: { name: account.name },
+              category: category && { name: category.name },
+            }))}
             locale={locale}
-            t={t.expenses}
+            scope={requestedMonth}
+            t={{
+              title: t.expenses.title,
+              tableDate: t.expenses.tableDate,
+              tableDescription: t.expenses.tableDescription,
+              tableAccount: t.expenses.tableAccount,
+              tableCategory: t.expenses.tableCategory,
+              tableType: t.expenses.tableType,
+              tableAmount: t.expenses.tableAmount,
+              msiBadge: t.expenses.msiBadge,
+              noCategory: t.expenses.noCategory,
+              noType: t.expenses.noType,
+              selection: t.expenses.selection,
+            }}
             expenseTypes={t.expenseTypes}
           />
         )}
