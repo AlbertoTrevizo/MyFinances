@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import es from "@/i18n/dictionaries/es";
 import { account, category, db, expense, form, home, redirect, run } from "@/test-db";
 import { addCategoryBudget, deleteCategoryBudget, saveBudgets, updateCategoryBudget } from "./actions";
 
@@ -19,6 +20,11 @@ async function budgets() {
   const amounts = async () => (await db.categoryBudget.findMany({ where: { categoryId, category: { bookId } } })).map(b => b.amountCents);
   await redirect(addCategoryBudget(undefined, form({ categoryId, amount: "5.01" })), "/budget", "PRE-6");
   assert.deepEqual(await amounts(), [501], "PRE-6 added");
+  const duplicate = { categoryId, amount: "9.99" };
+  assert.deepEqual(await addCategoryBudget(undefined, form(duplicate)), {
+    error: es.budget.errors.categoryAlreadyBudgeted, values: duplicate,
+  }, "PRE-6 reject duplicate");
+  assert.deepEqual(await amounts(), [501], "PRE-6 preserve original amount");
   await redirect(updateCategoryBudget(categoryId, undefined, form({ amount: "8" })), "/budget", "PRE-7");
   assert.deepEqual(await amounts(), [800], "PRE-7 updated");
   await deleteCategoryBudget(categoryId);
@@ -26,4 +32,20 @@ async function budgets() {
   assert.deepEqual(await db.expense.findMany({ where: { bookId } }), [keep], "PRE-7 expense retained");
   assert.equal(await db.category.count({ where: { bookId } }), 1, "PRE-7 category retained");
 }
-void run(budgets);
+
+async function simultaneousAdds() {
+  const bookId = await home();
+  const { id: categoryId } = await category(bookId);
+  const inputs = ["3", "7"].map(amount => ({ categoryId, amount }));
+  const results = await Promise.allSettled(inputs.map(values => addCategoryBudget(undefined, form(values))));
+  // The successful action throws a redirect.
+  const winner = results.findIndex(result => result.status === "rejected");
+  assert.notEqual(winner, -1, "PRE-6 one success");
+  assert.deepEqual(results[winner], { status: "rejected", reason: new Error("redirect:/budget") });
+  assert.deepEqual(results[1 - winner], {
+    status: "fulfilled", value: { error: es.budget.errors.categoryAlreadyBudgeted, values: inputs[1 - winner] },
+  }, "PRE-6 one conflict");
+  const rows = await db.categoryBudget.findMany({ where: { categoryId, category: { bookId } } });
+  assert.deepEqual(rows.map(row => row.amountCents), [Number(inputs[winner].amount) * 100], "PRE-6 winner retained");
+}
+void run(budgets, simultaneousAdds);

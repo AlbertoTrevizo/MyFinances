@@ -1,5 +1,6 @@
 "use server";
 
+import { Prisma } from "@prisma/client";
 import { revalidatePath } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
@@ -62,11 +63,16 @@ export async function addCategoryBudget(
   const cents = pesosToCentsOrZero(raw);
   if (cents === null) return { error: t.budget.errors.invalidAmount, values };
 
-  await prisma.categoryBudget.upsert({
-    where: { categoryId, category: { bookId: book.id } },
-    update: { amountCents: cents },
-    create: { categoryId, amountCents: cents },
-  });
+  try {
+    // book-scope: categoryId was checked against the active book above.
+    await prisma.categoryBudget.create({ data: { categoryId, amountCents: cents } });
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") return { error: t.budget.errors.categoryAlreadyBudgeted, values };
+      if (error.code === "P2003") return { error: t.budget.errors.categoryRequired, values };
+    }
+    throw error;
+  }
 
   revalidatePath("/budget");
   revalidatePath("/");

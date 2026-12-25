@@ -29,7 +29,7 @@ Definir cuánto se quiere gastar al mes, por tipo de gasto o por categoría, y c
 
 ### Presupuesto por categoría
 - **PRE-5.** Es opcional: solo las categorías agregadas tienen presupuesto. La lista se ordena alfabéticamente.
-- **PRE-6.** Agregar requiere elegir una categoría sin presupuesto. Si ya todas tienen, en lugar del formulario se muestra un aviso.
+- **PRE-6.** Agregar requiere elegir una categoría sin presupuesto. Si ya todas tienen, en lugar del formulario se muestra un aviso. SI la categoría recibió un presupuesto mientras tanto, ENTONCES el sistema DEBERÁ rechazar el alta con un error y conservar el monto existente.
 - **PRE-7.** Cada fila permite cambiar el monto y guardar, o quitar el presupuesto con confirmación. Quitarlo no afecta a la categoría ni a sus gastos.
 
 ### Paneles del inicio

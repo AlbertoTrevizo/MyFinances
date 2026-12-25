@@ -46,5 +46,5 @@ Así funciona hoy, pero podría no ser lo que quieres. Cada punto queda igual ha
 - **D-1. Se borra un presupuesto sin avisar (media).** Ver CAT-12. Recomiendo mencionarlo en la confirmación.
 - **D-2. El error de eliminar no se quita solo (media).** El mensaje vive en la URL (`?error=hasExpenses`) y sigue visible aunque después borres otra categoría con éxito. Recomiendo limpiarlo tras la siguiente acción.
 - **D-3. Nombres casi iguales (baja).** `Viaje` y `viaje` cuentan como distintas, lo que permite duplicados por accidente. Recomiendo rechazarlas.
-- **D-4. La regla de la base no coincide con la de la app (baja).** La base pondría `categoryId` en `null` al borrar una categoría, pero la app lo bloquea antes (CAT-11), así que ese caso nunca ocurre desde la app. Recomiendo decidir si quieres permitir borrar y dejar los gastos sin categoría.
+- **D-4. Borrar una categoría con gastos (baja).** Hoy no se puede: la app lo bloquea (CAT-11) y la base también lo rechaza (`NoAction`). Recomiendo decidir si quieres permitir borrar y dejar los gastos sin categoría.
 - **D-5. Errores sin mensaje propio (baja).** Editar o borrar una categoría que ya no existe, por ejemplo desde otra pestaña, muestra un error genérico.

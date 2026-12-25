@@ -214,6 +214,7 @@ export type Dictionary = {
     amountPlaceholder: string;
     errors: {
       invalidAmount: string;
+      categoryAlreadyBudgeted: string;
       categoryRequired: string;
     };
     widgetTitle: string;

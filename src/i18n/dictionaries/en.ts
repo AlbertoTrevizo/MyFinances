@@ -275,6 +275,7 @@ const en: Dictionary = {
     amountPlaceholder: "E.g. 5000.00",
     errors: {
       invalidAmount: "Amounts must be numbers of zero or more.",
+      categoryAlreadyBudgeted: "This category already has a budget.",
       categoryRequired: "Select a category.",
     },
     widgetTitle: "Monthly budget",
