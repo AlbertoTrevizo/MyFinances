@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { cpSync, globSync, mkdtempSync, rmSync } from "node:fs";
+import { cpSync, existsSync, globSync, mkdtempSync, rmSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
 import { browserUrl, checkTestUrl, localUrl } from "./test-url.mjs";
 
@@ -50,6 +50,7 @@ async function browserTests() {
   const dir = mkdtempSync(".e2e-build-");
   try {
     for (const file of ["src", "public", "scripts/test-url.mjs", "package.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs"]) {
+      if (file === "public" && !existsSync(file)) continue;
       cpSync(file, `${dir}/${file}`, { recursive: true });
     }
     env.NODE_ENV = "production";
