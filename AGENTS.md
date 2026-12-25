@@ -17,6 +17,7 @@ Lee `docs/constitution.md` antes de cambiar código. Si una petición la contrad
 - Tipos: `npx tsc --noEmit`
 - Checks: `npm test`
 - Acciones contra una base temporal (requiere Docker): `npm run test:db`
+- Navegador (requiere Docker y Chrome): `npm run test:e2e`
 - CI (`.github/workflows/ci.yml`): ejecuta lint, tipos y checks en cada push a `dev`/`main` y en pull requests.
 
 Antes de dar un cambio por terminado, corre lint, tipos y checks.
@@ -25,7 +26,7 @@ Antes de dar un cambio por terminado, corre lint, tipos y checks.
 `.env` apunta a Supabase y desarrollo comparte la base con producción: trata sus datos como reales.
 - Para cambiar el esquema, sigue `docs/migrations.md`.
 - Nunca corras `prisma migrate dev`, `prisma migrate reset` ni `prisma db push`.
-- Pide confirmación antes de correr cualquier otro `prisma migrate` o `scripts/create-admin.ts`. Única excepción: `npm run test:db` aplica `prisma migrate deploy` a su Postgres temporal en `127.0.0.1`.
+- Pide confirmación antes de correr cualquier otro `prisma migrate` o `scripts/create-admin.ts`. Única excepción: `npm run test:db` y `npm run test:e2e` aplican `prisma migrate deploy` a su Postgres temporal en `127.0.0.1`.
 - No muestres el contenido de `.env`.
 - No subas a Prisma 7: exige driver adapters, una complejidad que esta app no necesita.
 

@@ -1,3 +1,4 @@
+export const browserUrl = "http://127.0.0.1:3317";
 export const localUrl = "postgresql://postgres:test@127.0.0.1:55432/myfinances_test";
 
 export function checkTestUrl(url) {

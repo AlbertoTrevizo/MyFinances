@@ -1,14 +1,17 @@
 import { spawn } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { globSync } from "node:fs";
+import { cpSync, globSync, mkdtempSync, rmSync } from "node:fs";
 import { setTimeout as delay } from "node:timers/promises";
-import { checkTestUrl, localUrl } from "./test-url.mjs";
+import { browserUrl, checkTestUrl, localUrl } from "./test-url.mjs";
 
+const e2e = process.argv[2] === "--e2e";
 const service = process.env.TEST_DATABASE_URL;
 const url = service ?? localUrl;
 checkTestUrl(url);
 const env = {
   PATH: process.env.PATH, HOME: process.env.HOME, NODE_ENV: "test",
+  APP_URL: e2e ? browserUrl : "http://localhost:3000",
+  NEXT_TELEMETRY_DISABLED: "1", ADMIN_EMAIL: "",
   DATABASE_URL: url, DIRECT_URL: url, DOTENV_CONFIG_PATH: "/dev/null",
   BREVO_API_KEY: "", EMAIL_FROM: "", GOOGLE_CLIENT_ID: "", GOOGLE_CLIENT_SECRET: "",
   CHECKPOINT_DISABLE: "1", PRISMA_HIDE_UPDATE_MESSAGE: "1",
@@ -19,16 +22,16 @@ let child;
 for (const signal of ["SIGINT", "SIGTERM"]) {
   process.on(signal, () => {
     interrupted = true;
-    child?.kill();
+    child?.kill(e2e ? "SIGINT" : "SIGTERM");
   });
 }
 
-async function run(command, args, input) {
+async function run(command, args, input, cwd) {
   if (interrupted) throw new Error("Interrupted");
   const docker = command === "docker";
-  // Let Docker finish creating the container before handling an interrupt.
+  // Let Docker finish creation and forward Ctrl+C to Playwright only once for server teardown.
   const proc = spawn(command, args, {
-    env, detached: docker,
+    env, cwd, detached: docker || e2e,
     stdio: [input ? "pipe" : "ignore", "inherit", "inherit"],
   });
   if (!docker) child = proc;
@@ -42,7 +45,24 @@ async function run(command, args, input) {
   if (code !== 0) throw new Error(`${command} failed (${code})`);
 }
 
-console.time("test:db");
+async function browserTests() {
+  // Next also writes next-env.d.ts and tsconfig.json. Build only the app inputs in a fresh directory.
+  const dir = mkdtempSync(".e2e-build-");
+  try {
+    for (const file of ["src", "public", "scripts/test-url.mjs", "package.json", "tsconfig.json", "next.config.ts", "postcss.config.mjs"]) {
+      cpSync(file, `${dir}/${file}`, { recursive: true });
+    }
+    env.NODE_ENV = "production";
+    env.E2E_DIR = dir;
+    await run(process.execPath, ["../node_modules/next/dist/bin/next", "build"], undefined, dir);
+    await run(process.execPath, ["node_modules/@playwright/test/cli.js", "test"]);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+const label = e2e ? "test:e2e" : "test:db";
+console.time(label);
 let owned = false;
 try {
   if (service === undefined) {
@@ -64,16 +84,20 @@ try {
   await run(process.execPath, prisma("db", "execute", "--stdin", "--schema", "prisma/schema.prisma"),
     "CREATE ROLE anon; CREATE ROLE authenticated; CREATE ROLE service_role;");
   await run(process.execPath, prisma("migrate", "deploy"));
-  const files = globSync("src/**/*.db.test.ts").sort();
-  if (!files.length) throw new Error("No database tests found");
-  for (const file of files) {
-    console.log(file);
-    await run(process.execPath, ["--import", "tsx", file]);
+  if (e2e) {
+    await browserTests();
+  } else {
+    const files = globSync("src/**/*.db.test.ts").sort();
+    if (!files.length) throw new Error("No database tests found");
+    for (const file of files) {
+      console.log(file);
+      await run(process.execPath, ["--import", "tsx", file]);
+    }
   }
 } finally {
   if (owned) {
     interrupted = false;
     await run("docker", ["rm", "-fv", name]);
   }
-  console.timeEnd("test:db");
+  console.timeEnd(label);
 }

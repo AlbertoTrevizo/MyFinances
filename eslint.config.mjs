@@ -8,6 +8,9 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     ".agents/**",
+    ".e2e-build-*/**",
+    "playwright-report/**",
+    "test-results/**",
     ".claude/**",
     // Default ignores of eslint-config-next:
     ".next/**",
